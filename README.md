@@ -72,6 +72,8 @@ Installed via `pip` (defined in `backend/requirements.txt`):
 * fastapi
 * uvicorn
 * python-dotenv
+* psycopg2-binary
+* sqlmodel
 
 ### Backend Installation
 
@@ -87,6 +89,7 @@ pip install -r requirements.txt
 From the backend/:
 
 ```bash
+cd backend
 source mcp_venv/bin/activate
 uvicorn main:app --reload
 ```
@@ -104,6 +107,7 @@ Managed via `package.json`:
 
 * react
 * react-dom
+* react-router-dom
 * vite
 
 ### Frontend Installation
@@ -116,6 +120,7 @@ npm install
 ### Running the Frontend
 
 ```bash
+cd frontend
 npm run dev
 ```
 
@@ -153,9 +158,4 @@ Terminal 2:
 * Gabriel Pines 
 * Cody Franks
 
-### Company Team
 
-* Carson Smith
-* Joseph Medina 
-* Jim Wilson 
-* Tim Wertz
