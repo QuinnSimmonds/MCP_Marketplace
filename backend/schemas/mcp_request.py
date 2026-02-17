@@ -8,4 +8,4 @@ class MCPRequest(SQLModel):
     maturityLevel: str
     description: str
     agencies: str
-    nistAttestation: str
+    nistAttestation: bool

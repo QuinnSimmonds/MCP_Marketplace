@@ -1,6 +1,12 @@
 from sqlmodel import SQLModel, Field
 from typing import Optional
 from datetime import datetime, timezone
+from enum import Enum 
+
+class MCPStatus(str, Enum):
+    pending_review = "pending_review"
+    approved = "approved"
+    rejected = "rejected"
 
 class MCP(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -12,9 +18,11 @@ class MCP(SQLModel, table=True):
     maturity_level: str
     description: str
     agencies: str
-    nist_attestation: str
+    nist_attestation: bool
 
-    status: str = Field(default="pending")
+    status: MCPStatus = Field(
+        default=MCPStatus.pending_review
+    )
 
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc)
