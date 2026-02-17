@@ -70,7 +70,7 @@ export default function SubmitMCP() {
         category: "",
         maturityLevel: "",
         description: "",
-        agencies: [],
+        agencies: "",
         nistAttestation: false,
     });
 
@@ -96,7 +96,7 @@ export default function SubmitMCP() {
         else if (form.description.trim().length < 80)
                 errors.description = "Please add a bit more detail (at least 80 characters).";
 
-        if (!form.agencies.length) errors.agencies = "Select at least one agency.";
+        if (!form.agencies.trim()) errors.agencies = "Relevant agencies are required.";
         if (!form.nistAttestation) errors.nistAttestation = "You must confirm Nist AI RMF alignment.";
 
         return errors;
@@ -120,33 +120,57 @@ export default function SubmitMCP() {
         });
     }
 
-    function onSubmit(e) {
-        e.preventDefault();
+    async function onSubmit(e) {
+      e.preventDefault();
 
-        setTouched({
-            name: true,
-            githubUrl: true,
-            businessPurpose: true,
-            category: true,
-            maturityLevel: true,
-            description: true,
-            agencies: true,
-            nistAttestation: true,
-        });
+      setTouched({
+          name: true,
+          githubUrl: true,
+          businessPurpose: true,
+          category: true,
+          maturityLevel: true,
+          description: true,
+          agencies: true,
+          nistAttestation: true,
+      });
 
-        if (Object.keys(requiredErrors).length) {
-            setSubmitState({status: "error", message: "Fix the highlighted fields and try again."});
-            return;
-        }
+      if (Object.keys(requiredErrors).length) {
+          setSubmitState({
+              status: "error",
+              message: "Fix the highlighted fields and try again."
+          });
+          return;
+      }
 
-        // TODO: Replace with real API call to FastAPI
-        console.log("SUBMIT MCP PAYLOAD:", form);
+      try {
+          const response = await fetch("http://localhost:8000/api/mcp-submissions/", {
+              method: "POST",
+              headers: {
+                  "Content-Type": "application/json",
+              },
+              body: JSON.stringify(form),
+          });
 
-        setSubmitState({
-            status: "success",
-            message: "Submission received. Your MCP server is now Pending Review.",
-        });
-    }
+          if (!response.ok) {
+              throw new Error("Submission failed");
+          }
+
+          const data = await response.json();
+
+          setSubmitState({
+              status: "success",
+              message: "Submission received. Your MCP server is now Pending Review.",
+          });
+
+          console.log("Backend response:", data);
+
+      } catch (err) {
+          setSubmitState({
+              status: "error",
+              message: "Something went wrong. Try again.",
+          });
+      }
+}
 
     const inputStyle = (field) => ({
         width: "100%",
@@ -279,6 +303,19 @@ export default function SubmitMCP() {
 
                     </div>
                 </div>
+                
+                {/* Agencies */}
+                <div>
+                    <label style={{ fontWeight: 600 }}>Agencies *</label>
+                    <input
+                        value={form.agencies}
+                        onChange={(e) => updateField("agencies", e.target.value)}
+                        onBlur={() => markTouched("agencies")}
+                        placeholder="e.g., DoD, NASA, DHS"
+                        style={inputStyle("agencies")}
+                    />
+                    <FieldError field="agencies" touched={touched} requiredErrors={requiredErrors} />
+                </div>
 
                 {/* Description */}
                 <div>
@@ -299,40 +336,43 @@ export default function SubmitMCP() {
 
                 </div>
 
-                {/* Agencies */}
-                <div>
-                    <label style={{ fontWeight: 600 }}>Relevant Agencies *</label>
-                    <div
-                        onBlur={() => markTouched("relevantAgencies")}
-                        tabIndex={0}
-                        style={{
-                            borderRadius: 12,
-                            border: touched.agencies && requiredErrors.agencies ? "1px solid crimson" : "1px solid #d0d0d0",
-                            padding: 12,
-                            maxHeight: 220,
-                            overflowY: 'auto',
-                            background: 'white',
-                        }}
-                    >
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap:10}}>
-                            {CFO_ACT_AGENCIES.map((a) => (
-                                <label key={a} style={{ display: "flex", gap:10, alignItems: "flex-start", fontSize: 14 }}><input
-                                    type="checkbox"
-                                    checked={form.agencies.includes(a)}
-                                    onChange={() => toggleAgency(a)}
-                                    style={{ marginTop: 2 }}
-                                />
-                                    <span>{a}</span>
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-                    <FieldError field="agencies" touched={touched} requiredErrors={requiredErrors} />
+                
+                {/* {/* Agencies */}
+                {/* <div> */}
+                {/*     <label style={{ fontWeight: 600 }}>Relevant Agencies *</label> */}
+                {/*     <div */}
+                {/*         onBlur={() => markTouched("relevantAgencies")} */}
+                {/*         tabIndex={0} */}
+                {/*         style={{ */}
+                {/*             borderRadius: 12, */}
+                {/*             border: touched.agencies && requiredErrors.agencies ? "1px solid crimson" : "1px solid #d0d0d0", */}
+                {/*             padding: 12, */}
+                {/*             maxHeight: 220, */}
+                {/*             overflowY: 'auto', */}
+                {/*             background: 'white', */}
+                {/*         }} */}
+                {/*     > */}
+                {/*         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap:10}}> */}
+                {/*             {CFO_ACT_AGENCIES.map((a) => ( */}
+                {/*                 <label key={a} style={{ display: "flex", gap:10, alignItems: "flex-start", fontSize: 14 }}><input */}
+                {/*                     type="checkbox" */}
+                {/*                     checked={form.agencies.includes(a)} */}
+                {/*                     onChange={() => toggleAgency(a)} */}
+                {/*                     style={{ marginTop: 2 }} */}
+                {/*                 /> */}
+                {/*                     <span>{a}</span> */}
+                {/*                 </label> */}
+                {/*             ))} */}
+                {/*         </div> */}
+                {/*     </div> */}
+                {/*     <FieldError field="agencies" touched={touched} requiredErrors={requiredErrors} /> */}
+                {/**/}
+                {/*     <div style={{ marginTop: 8, fontSize: 13, color: "#555" }}> */}
+                {/*         Selected: <b>{form.agencies.length}</b> */}
+                {/*     </div> */}
+                {/* </div> */}
+                {/**/}
 
-                    <div style={{ marginTop: 8, fontSize: 13, color: "#555" }}>
-                        Selected: <b>{form.agencies.length}</b>
-                    </div>
-                </div>
 
                 {/* NIST attestation */}
                 <div style={{
@@ -360,7 +400,7 @@ export default function SubmitMCP() {
                             RMF guidance federal use (MVP attestation). *
                         </span>
                     </label>
-                    <FieldError field="nistAttestatiton" touched={touched} requiredErrors={requiredErrors} />
+                    <FieldError field="nistAttestation" touched={touched} requiredErrors={requiredErrors} />
 
                 </div>
 

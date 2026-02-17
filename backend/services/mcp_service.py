@@ -1,6 +1,7 @@
 from sqlmodel import Session
 from models.mcp import MCP
 from schemas.mcp_request import MCPRequest
+from models.mcp import MCPStatus
 
 def create_mcp(
     session: Session,
@@ -16,7 +17,7 @@ def create_mcp(
         description=submission_data.description,
         agencies=submission_data.agencies,
         nist_attestation=submission_data.nistAttestation,
-        status="pending"
+        status=MCPStatus.pending_review
     )
 
     session.add(db_submission)

@@ -1,5 +1,6 @@
 from sqlmodel import SQLModel
 from datetime import datetime
+from models.mcp import MCPStatus
 
 class MCPResponse(SQLModel):
     id: int
@@ -10,6 +11,6 @@ class MCPResponse(SQLModel):
     maturity_level: str
     description: str
     agencies: str
-    nist_attestation: str
-    status: str
+    nist_attestation: bool
+    status: MCPStatus
     created_at: datetime
