@@ -1,8 +1,13 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+//import { useState } from 'react';
+//import reactLogo from './assets/react.svg';
+//import viteLogo from '/vite.svg';
 
+import { Routes, Route, Link } from 'react-router-dom';
+import './App.css';
+import SubmitMCP from "./assets/pages/mcp_upload_form.jsx";
+import Home from "./assets/pages/home.jsx";
+
+/*
 function App() {
   const [count, setCount] = useState(0)
 
@@ -33,3 +38,13 @@ function App() {
 }
 
 export default App
+*/
+
+export default function App() {
+    return (
+        <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/submit" element={<SubmitMCP />} />
+        </Routes>
+    );
+}

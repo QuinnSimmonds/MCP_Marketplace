@@ -2,6 +2,16 @@
 .DS_Store
 Thumbs.db
 
+# --- IDE ---
+.idea/
+.vscode/
+
+#--- Node ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
 # --- Backend (Python/FastAPI) ---
 backend/mcp_venv/
 backend/.env
