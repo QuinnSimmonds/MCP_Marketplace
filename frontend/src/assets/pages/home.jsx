@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { useRole } from "../../context/RoleContext";
+import { ROLES } from "../../constants/roles";
 
 const MOCK_MCP_LISTINGS = [
     {
@@ -84,32 +86,10 @@ function ListingCard({ item }) {
 }
 
 export default function Home() {
+    const { role } = useRole();
+
     return (
         <div style={{ minHeight: "100vh", background: "#fafafa" }}>
-
-            {/* NAVIGATION BAR PLACEHOLDER*/}
-            <div
-                style={{
-                    borderBottom: "1px solid #ddd", padding: 12
-                }}
-            >
-                <div
-                    style={{
-                        maxWidth: 1100,
-                        margin: " 0 auto",
-                        padding: "14px 18px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 16,
-                    }}
-                >
-                    <div>MCP Marketplace</div>
-                    <div style={{ display: "flex", gap: 16, alignItems: "center"}}>
-                        <Link to="/submit" style={{textDecoration: "none" }}>Upload MCP</Link>
-                    </div>
-                </div>
-            </div>
 
             {/* HER0 PLACEHOLDER */}
             <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 18px"}}>
@@ -123,7 +103,9 @@ export default function Home() {
                 >
                     <div style={{ fontWeight: 900, fontSize: 20 }}>Federal MCP Server Marketplace </div>
                     <div style={{ marginTop: 8, color: "#444" }}>
-                        As of now, this is a skeleton version of the homepage.
+                        {role === ROLES.AGENCY_USER
+                            ? "Browse and submit MCP servers for federal reuse."
+                            : "Review submitted MCP servers for security compliance."}
                     </div>
 
                     <div style={{ marginTop: 14, display: "flex", gap:10, flexWrap: "wrap"}}>
