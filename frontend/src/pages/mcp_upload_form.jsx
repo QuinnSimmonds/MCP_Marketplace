@@ -324,7 +324,7 @@ export default function SubmitMCP() {
     return (
         <div style={{ maxWidth: 920, margin: "0 auto", padding: "28px 18px" }}>
             <header style={{ marginBottom: 18 }}>
-                <h1 style={{ margin: 0, fontSize: 28 }}>MCP Server upload Form</h1>
+                <h1 style={{ margin: 0, fontSize: 28 }}>MCP Server Upload Form</h1>
                 <p style={{ marginTop: 8, lineHeight: 1.4, color: "#333" }}>
                     Submit an MCP server for federal reuse. Your submission will be marked <b>Pending Review</b> until a Security Reviewer evaluates it.
                 </p>
