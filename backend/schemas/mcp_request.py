@@ -7,5 +7,6 @@ class MCPRequest(SQLModel):
     category: str
     maturityLevel: str
     description: str
+    tags: str
     agencies: str
     nistAttestation: bool

@@ -17,6 +17,7 @@ class MCP(SQLModel, table=True):
     category: str
     maturity_level: str
     description: str
+    tags: str
     agencies: str
     nist_attestation: bool
 

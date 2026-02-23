@@ -15,6 +15,7 @@ def create_mcp(
         category=submission_data.category,
         maturity_level=submission_data.maturityLevel,
         description=submission_data.description,
+        tags=submission_data.tags,
         agencies=submission_data.agencies,
         nist_attestation=submission_data.nistAttestation,
         status=MCPStatus.pending_review
