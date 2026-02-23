@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 
+// ─── Mock Data ────────────────────────────────────────────────────────────────
+
 const MOCK_MCP_LISTINGS = [
     {
         id: "mcp-foia-retriever",
@@ -33,49 +35,145 @@ const MOCK_MCP_LISTINGS = [
     },
 ];
 
+// ─── Styles ───────────────────────────────────────────────────────────────────
+
+const styles = {
+    // Page
+    page: {
+        minHeight: "100vh",
+        background: "#040711",
+    },
+
+    // Navbar
+    navbar: {
+        borderBottom: ".5px solid #222936",
+        padding: "20px",
+        background: "#0A0A0A"
+    },
+    navbarInner: {
+        margin: "0 auto",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 16,
+        color: "#ddd",
+        fontWeight: "bold",
+    },
+    navLink: {
+        textDecoration: "none",
+    },
+
+    // Main content area
+    contentWrapper: {
+        maxWidth: "90%",
+        margin: "0 auto",
+        padding: "0px",
+    },
+    contentBox: {
+        margin: "50px 0px",
+        borderRadius: 14,
+        padding: 18,
+        border: "1px solid #222936",
+        background: "0A0A0A",
+    },
+    contentTitle: {
+        fontWeight: 900,
+        fontSize: 20,
+    },
+    contentSubtitle: {
+        marginTop: 8,
+        color: "#444",
+    },
+
+    // Catalog
+    catalogHeader: {
+        marginTop: 18,
+    },
+    catalogTitleRow: {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "baseline",
+    },
+    catalogTitle: {
+        margin: 0,
+    },
+    catalogCount: {
+        color: "#555",
+        fontSize: 13,
+    },
+    catalogGrid: {
+        marginTop: 12,
+        display: "grid",
+        gap: 12,
+        gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+        alignItems: "stretch",
+    },
+
+    // Listing Card
+    card: {
+        border: "1px solid #222936",
+        borderRadius: 12,
+        padding: 14,
+        background: "#131826",
+    },
+    cardTop: {
+        display: "flex",
+        justifyContent: "space-between",
+        gap: 12,
+    },
+    cardName: {
+        fontWeight: 800,
+        fontSize: 16,
+    },
+    cardDescription: {
+        marginTop: 6,
+        color: "#444",
+        fontSize: 13,
+    },
+    cardPills: {
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        alignItems: "flex-end",
+    },
+    cardTags: {
+        marginTop: 10,
+        display: "flex",
+        gap: 8,
+        flexWrap: "wrap",
+    },
+
+    // Pill / Tag
+    pill: {
+        display: "inline-block",
+        padding: "2px 8px",
+        borderRadius: 999,
+        border: "1px solid #ddd",
+        fontSize: 12,
+        lineHeight: "18px",
+    },
+};
+
+// ─── Components ───────────────────────────────────────────────────────────────
+
 function Pill({ children }) {
-    return (
-        <span
-            style={{
-                display: "inline-block",
-                padding: "2px 8px",
-                borderRadius: 999,
-                border: "1px solid #ddd",
-                fontSize: 12,
-                lineHeight: "18px",
-            }}
-        >
-          {children}
-        </span>
-    );
+    return <span style={styles.pill}>{children}</span>;
 }
 
 function ListingCard({ item }) {
     return (
-        <div
-            style={{
-                border: "1px solid #e6e6e6",
-                borderRadius: 12,
-                padding: 14,
-                background: "white",
-            }}
-        >
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+        <div style={styles.card}>
+            <div style={styles.cardTop}>
                 <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 800, fontSize: 16 }}>{item.name}
-</div>
-                    <div style={{ marginTop: 6, color: "#444", fontSize: 13 }}>
-                        {item.description}
-                    </div>
+                    <div style={styles.cardName}>{item.name}</div>
+                    <div style={styles.cardDescription}>{item.description}</div>
                 </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
+                <div style={styles.cardPills}>
                     <Pill>{item.status}</Pill>
                     <Pill>{item.maturity}</Pill>
                 </div>
             </div>
-
-            <div style={{ marginTop: 10, display: "flex", gap:8, flexWrap: "wrap" }}>
+            <div style={styles.cardTags}>
                 <Pill>{item.category}</Pill>
                 <Pill>Agencies: {item.agencies.join(", ")}</Pill>
             </div>
@@ -83,90 +181,48 @@ function ListingCard({ item }) {
     );
 }
 
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
 export default function Home() {
     return (
-        <div style={{ minHeight: "100vh", background: "#fafafa" }}>
+        <div style={styles.page}>
 
-            {/* NAVIGATION BAR PLACEHOLDER*/}
-            <div
-                style={{
-                    borderBottom: "1px solid #ddd", padding: 12
-                }}
-            >
-                <div
-                    style={{
-                        maxWidth: 1100,
-                        margin: " 0 auto",
-                        padding: "14px 18px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 16,
-                    }}
-                >
+            {/* Navbar */}
+            <div style={styles.navbar}>
+                <div style={styles.navbarInner}>
                     <div>MCP Marketplace</div>
-                    <div style={{ display: "flex", gap: 16, alignItems: "center"}}>
-                        <Link to="/submit" style={{textDecoration: "none" }}>Upload MCP</Link>
+                    <div>
+                        <Link to="/submit" style={styles.navLink}>Upload MCP</Link>
                     </div>
                 </div>
             </div>
 
-            {/* HER0 PLACEHOLDER */}
-            <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 18px"}}>
-                <div
-                    style={{
-                        border: "1px #cfcfcf",
-                        borderRadius: 14,
-                        padding: 18,
-                        background: "white"
-                    }}
-                >
-                    <div style={{ fontWeight: 900, fontSize: 20 }}>Federal MCP Server Marketplace </div>
-                    <div style={{ marginTop: 8, color: "#444" }}>
+            {/* Main Content */}
+            <div style={styles.contentWrapper}>
+                <div style={styles.contentBox}>
+                    <div style={styles.contentTitle}>Federal MCP Server Marketplace</div>
+                    <div style={styles.contentSubtitle}>
                         As of now, this is a skeleton version of the homepage.
                     </div>
 
-                    <div style={{ marginTop: 14, display: "flex", gap:10, flexWrap: "wrap"}}>
-                        <Link to="/submit">
-                            <button
-                                style={{
-                                    padding: "10px 14px",
-                                    borderRadius: 12,
-                                    border: "1px solid #111",
-                                    background: "#111",
-                                    color: "white",
-                                    fontWeight: 700,
-                                    cursor: "pointer",
-                                }}
-                            >
-                                Upload MCP Server
-                            </button>
-                        </Link>
-                    </div>
-
-                    {/* Catalog placeholder */}
-                    <div style={{marginTop:18}}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                            <h2 style={{ margin:0}}>MCP Server Catalog</h2>
-                            <div style={{ color:"#555", fontSize: 13 }}>
+                    {/* Catalog */}
+                    <div style={styles.catalogHeader}>
+                        <div style={styles.catalogTitleRow}>
+                            <h2 style={styles.catalogTitle}>MCP Server Catalog</h2>
+                            <div style={styles.catalogCount}>
                                 Showing {MOCK_MCP_LISTINGS.length} (mock)
                             </div>
                         </div>
-
-                        <div style={{
-                            marginTop: 12,
-                            display: "grid",
-                            gap: 12,
-                            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-                            alignItems: "stretch",
-                        }}>
-                        {MOCK_MCP_LISTINGS.map((item) => (
-                            <ListingCard key={item.id} item={item} />
-                        ))}
+                        <div style={styles.catalogGrid}>
+                            {MOCK_MCP_LISTINGS.map((item) => (
+                                <ListingCard key={item.id} item={item} />
+                            ))}
                         </div>
                     </div>
+
                 </div>
             </div>
+
         </div>
     );
 }
