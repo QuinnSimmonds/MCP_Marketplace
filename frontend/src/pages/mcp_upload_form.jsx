@@ -1,7 +1,7 @@
 // Import statements
 import React, {useEffect, useMemo, useState, useRef} from "react";
 import FormField from "../component/FormField.jsx";
-import CheckField from "../component/checkField.jsx";
+import CheckField from "../component/CheckField.jsx";
 import Button from "../component/Button.jsx";
 
 const CFO_ACT_AGENCIES = [
@@ -145,6 +145,7 @@ export default function SubmitMCP() {
           category: true,
           maturityLevel: true,
           description: true,
+          tags: true,
           agencies: true,
           nistAttestation: true,
       });
