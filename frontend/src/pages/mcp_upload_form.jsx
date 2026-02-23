@@ -1,8 +1,8 @@
-// Import statements
 import React, {useEffect, useMemo, useState, useRef} from "react";
 import FormField from "../component/FormField.jsx";
 import CheckField from "../component/CheckField.jsx";
 import Button from "../component/Button.jsx";
+import styles from "./mcp_upload_form.module.css";
 
 const CFO_ACT_AGENCIES = [
     "Department of Agriculture (USDA)",
@@ -71,7 +71,7 @@ function isValidUrl(value) {
 function FieldError({ field, touched, requiredErrors }) {
         if (!touched[field] || !requiredErrors[field]) return null;
         return (
-            <div style={{marginTop: 6, color: "crimson", fontSize: 13}}>
+            <div className={styles.fieldError}>
                 {requiredErrors[field]}
             </div>
         );
@@ -186,20 +186,21 @@ export default function SubmitMCP() {
 
       } catch (err) {
           setSubmitState({
-              status: "error: " + err,
+              status: "error",
               message: "Something went wrong. Try again.",
           });
       }
 }
 
-    const inputStyle = (field) => ({
-        width: "100%",
-        boxSizing: "border-box",
-        padding: "10px 12px",
-        borderRadius: 10,
-        border: touched[field] && requiredErrors[field] ? "1px solid crimson" : "1px solid #d0d0d0",
-        outline: "none",
-    });
+    const inputClass = (field) =>
+        touched[field] && requiredErrors[field]
+            ? `${styles.input} ${styles.inputError}`
+            : styles.input;
+
+    const textareaClass = (field) =>
+        touched[field] && requiredErrors[field]
+            ? `${styles.textarea} ${styles.inputError}`
+            : styles.textarea;
 
     const err = (field) => (touched[field] ? requiredErrors[field] : null);
 
@@ -301,7 +302,7 @@ export default function SubmitMCP() {
     function removeTag(t) {
       const next = selectedTags.filter((x) => x !== t);
       updateField("tags", joinTags(next));
-      setTagsMsg(""); // clear message once there’s room again
+      setTagsMsg(""); // clear message once there's room again
     }
 
     // Logic for tracking tags length
@@ -323,23 +324,14 @@ export default function SubmitMCP() {
 
 
     return (
-        <div style={{ maxWidth: 920, margin: "0 auto", padding: "28px 18px" }}>
-            <header style={{ marginBottom: 18 }}>
-                <h1 style={{ margin: 0, fontSize: 28 }}>MCP Server Upload Form</h1>
-                <p style={{ marginTop: 8, lineHeight: 1.4, color: "#333" }}>
+        <div className={styles.page}>
+            <header className={styles.header}>
+                <h1 className={styles.title}>MCP Server Upload Form</h1>
+                <p className={styles.subtitle}>
                     Submit an MCP server for federal reuse. Your submission will be marked <b>Pending Review</b> until a Security Reviewer evaluates it.
                 </p>
 
-                <div
-                    style={{
-                        marginTop: 12,
-                        padding: 12,
-                        borderRadius: 12,
-                        border: "1px solid #e6e6e6",
-                        background: "#fafafa",
-                        fontSize: 14,
-                    }}
-                >
+                <div className={styles.nistNote}>
                     <b>NIST AI RMF note (MVP):</b> This marketplace review workflow references the NIST AI Risk
                     Management Framework (Govern, Map, Measure, Manage). In the MVP, submitters attest they are
                     providing accurate metadata and have considered applicable guidance; formal compliance checks
@@ -349,22 +341,15 @@ export default function SubmitMCP() {
 
             {submitState.status !== "idle" && (
                         <div
-                            style={{
-                                padding: "10px 12px",
-                                borderRadius: 12,
-                                background: submitState.status === "success" ? "#eefcf1" : "#fff1f1",
-                                border: submitState.status === "success" ? "1px solid #cfe9d4" : "1px solid #f0caca",
-                                color: "#111",
-                                fontSize: 14,
-                            }}
+                            className={`${styles.alert} ${submitState.status === "success" ? styles.alertSuccess : styles.alertError}`}
                         >
                             {submitState.message}
                         </div>
                     )}
 
-            <form onSubmit={onSubmit} style={{ display: "grid", gap: 16}}>
+            <form onSubmit={onSubmit} className={styles.form}>
                 {/* Row 1 */}
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
+                <div className={styles.row2}>
                   <FormField
                     label="MCP Server Name"
                     required
@@ -376,7 +361,7 @@ export default function SubmitMCP() {
                       onChange={(e) => updateField("name", e.target.value)}
                       onBlur={() => markTouched("name")}
                       placeholder="e.g., FOIA Document Retriever"
-                      style={inputStyle("name")}
+                      className={inputClass("name")}
                     />
                   </FormField>
 
@@ -391,13 +376,13 @@ export default function SubmitMCP() {
                       onChange={(e) => updateField("githubUrl", e.target.value)}
                       onBlur={() => markTouched("githubUrl")}
                       placeholder="https://github.com/org/repo"
-                      style={inputStyle("githubUrl")}
+                      className={inputClass("githubUrl")}
                     />
                   </FormField>
                 </div>
 
                 {/* Row 2 */}
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
+                <div className={styles.row2}>
                   <FormField
                     label="Category"
                     required
@@ -412,7 +397,7 @@ export default function SubmitMCP() {
                         value={form.category}
                         onChange={(e) => updateField("category", e.target.value)}
                         onBlur={() => markTouched("category")}
-                        style={inputStyle("category")}
+                        className={inputClass("category")}
                       >
                         <option value="">Select...</option>
                         {CATEGORIES.map((c) => (
@@ -428,7 +413,8 @@ export default function SubmitMCP() {
                           onChange={(e) => setCustomCategory(e.target.value)}
                           onBlur={() => markTouched("category")}
                           placeholder="Enter custom category"
-                          style={{ ...inputStyle("category"), marginTop: 8 }}
+                          className={inputClass("category")}
+                          style={{ marginTop: 8 }}
                         />
                       )}
                     </>
@@ -447,7 +433,7 @@ export default function SubmitMCP() {
                       value={form.maturityLevel}
                       onChange={(e) => updateField("maturityLevel", e.target.value)}
                       onBlur={() => markTouched("maturityLevel")}
-                      style={inputStyle("maturityLevel")}
+                      className={inputClass("maturityLevel")}
                     >
                       <option value="">Select...</option>
                       {MATURITY_LEVELS.map((m) => (
@@ -474,7 +460,7 @@ export default function SubmitMCP() {
                     onChange={(e) => updateField("businessPurpose", e.target.value)}
                     onBlur={() => markTouched("businessPurpose")}
                     placeholder="e.g., streamline intake + routing"
-                    style={inputStyle("businessPurpose")}
+                    className={inputClass("businessPurpose")}
                   />
                 </FormField>
 
@@ -485,38 +471,18 @@ export default function SubmitMCP() {
                   tip={tip("Select the agencies that would realistically use this server. You can add multiple.", "Agencies")}
                   error={err("agencies")}
                 >
-                  <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div className={styles.suggestionsContainer}>
 
                     {/* Chips */}
                     {selectedAgencies.length > 0 && (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                      <div className={styles.chipGroup}>
                         {selectedAgencies.map((a) => (
-                          <span
-                            key={a}
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 8,
-                              padding: "8px 12px",
-                              borderRadius: 999,
-                              border: "1px solid #d0d0d0",
-                              background: "#f7f7f7",
-                              fontSize: 13,
-                              whiteSpace: "nowrap",
-                            }}
-                          >
+                          <span key={a} className={styles.chip}>
                             {a}
                             <button
                               type="button"
                               onClick={() => removeAgency(a)}
-                              style={{
-                                border: "none",
-                                background: "transparent",
-                                cursor: "pointer",
-                                fontSize: 14,
-                                lineHeight: 1,
-                                color: "#444",
-                              }}
+                              className={styles.chipRemove}
                             >
                               x
                             </button>
@@ -560,28 +526,12 @@ export default function SubmitMCP() {
                         }
                       }}
                       placeholder={selectedAgencies.length ? "Add another agency..." : "Type to search for CFO Act Agencies..."}
-                      style={inputStyle("agencies")}
+                      className={inputClass("agencies")}
                     />
 
                     {/* Suggestions dropdown */}
                     {agencySuggestions.length > 0 && (
-                      <div
-                        ref={suggestionsRef}
-                        style={{
-                          position: "absolute",
-                          top: "100%",
-                          marginTop: 4,
-                          zIndex: 10,
-                          left: 0,
-                          right: 0,
-                          border: "1px solid #d0d0d0",
-                          borderRadius: 12,
-                          background: "white",
-                          maxHeight: 220,
-                          overflow: "auto",
-                          boxShadow: "0 6px 16px rgba(0,0,0,0.08)",
-                        }}
-                      >
+                      <div ref={suggestionsRef} className={styles.suggestions}>
                         {agencySuggestions.map((a, i) => (
                           <button
                             key={a}
@@ -589,14 +539,7 @@ export default function SubmitMCP() {
                             type="button"
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => addAgency(a)}
-                            style={{
-                              width: "100%",
-                              textAlign: "left",
-                              padding: "10px 12px",
-                              border: "none",
-                              background: i === highlightIndex ? "#eef4ff" : "white",
-                              cursor: "pointer",
-                            }}
+                            className={i === highlightIndex ? styles.suggestionItemHighlighted : styles.suggestionItem}
                           >
                             {a}
                           </button>
@@ -620,37 +563,17 @@ export default function SubmitMCP() {
                     </span>
                   }
                 >
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div className={styles.columnGroup}>
                     {/* Chips */}
                     {selectedTags.length > 0 && (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                      <div className={styles.chipGroup}>
                         {selectedTags.map((t) => (
-                          <span
-                            key={t}
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 8,
-                              padding: "8px 12px",
-                              borderRadius: 999,
-                              border: "1px solid #d0d0d0",
-                              background: "#f7f7f7",
-                              fontSize: 13,
-                              whiteSpace: "nowrap",
-                            }}
-                          >
+                          <span key={t} className={styles.chip}>
                             {t}
                             <button
                               type="button"
                               onClick={() => removeTag(t)}
-                              style={{
-                                border: "none",
-                                background: "transparent",
-                                cursor: "pointer",
-                                fontSize: 14,
-                                lineHeight: 1,
-                                color: "#444",
-                              }}
+                              className={styles.chipRemove}
                               aria-label={`Remove ${t}`}
                               title="Remove"
                             >
@@ -680,12 +603,12 @@ export default function SubmitMCP() {
                       placeholder={
                         selectedTags.length ? "Add another tag..." : "Type a tag and press enter (e.g., foia, etl, audit)"
                       }
-                      style={inputStyle("tags")}
+                      className={inputClass("tags")}
                     />
 
                     {/* Message (limit reached, etc.) */}
                     {tagsMsg ? (
-                      <div style={{ color: "crimson", fontSize: 13 }}>
+                      <div className={styles.tagsMsg}>
                         {tagsMsg}
                       </div>
                     ) : null}
@@ -716,12 +639,7 @@ export default function SubmitMCP() {
                     onBlur={() => markTouched("description")}
                     placeholder="Include: what the server does, what problem it solves, who should use it, and an example use case."
                     rows={6}
-                    style={{
-                      ...inputStyle("description"),
-                      resize: "vertical",
-                      fontFamily: "inherit",
-                      minHeight: 140,
-                    }}
+                    className={textareaClass("description")}
                   />
                 </FormField>
 
@@ -731,21 +649,16 @@ export default function SubmitMCP() {
                   required
                   tip={{
                       title: "NIST AI RMF",
-                      body: "For MVP: you’re attesting your metadata is accurate and you've considered relevant guidance. Formal checks happen during Security Review.",
+                      body: "For MVP: you're attesting your metadata is accurate and you've considered relevant guidance. Formal checks happen during Security Review.",
                       href: "https://www.nist.gov/itl/ai-risk-management-framework",
                       linkText: "For more information, click here"
                     }}
                   error={err("nistAttestation")}
                 >
                   <div
-                    style={{
-                      borderRadius: 14,
-                      border: err("nistAttestation") ? "1px solid crimson" : "1px solid #e6e6e6",
-                      background: err("nistAttestation") ? "#fff5f5" : "#fafafa",
-                      padding: 14,
-                    }}
+                    className={`${styles.nistBox} ${err("nistAttestation") ? styles.nistBoxError : styles.nistBoxDefault}`}
                   >
-                    <label style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                    <label className={styles.nistLabel}>
                       <input
                         type="checkbox"
                         checked={form.nistAttestation}
@@ -754,7 +667,7 @@ export default function SubmitMCP() {
                         style={{ marginTop: 3 }}
                       />
 
-                      <div style={{ fontSize: 14, lineHeight: 1.4 }}>
+                      <div className={styles.nistText}>
                         I confirm this submission includes accurate metadata and has considered applicable NIST AI RMF guidance
                         for federal use (MVP attestation).
                       </div>
@@ -763,7 +676,7 @@ export default function SubmitMCP() {
                 </FormField>
 
                 {/* Submit */}
-                <div style={{ display: "flex", justifyContent: "center", marginTop: 10 }}>
+                <div className={styles.submitRow}>
                     <Button type="submit">
                       Upload MCP Server
                     </Button>

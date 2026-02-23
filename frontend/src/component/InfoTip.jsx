@@ -1,5 +1,6 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import styles from "./InfoTip.module.css";
 
 export default function InfoTip({ label, title, body, href, linkText }) {
   const [open, setOpen] = useState(false);
@@ -108,15 +109,15 @@ export default function InfoTip({ label, title, body, href, linkText }) {
   return (
     <span
       ref={anchorRef}
-      style={{ position: "relative", display: "inline-flex", marginLeft: 6 }}
+      className={styles.anchor}
       onMouseEnter={openNow}
       onMouseLeave={closeSoon}
     >
       <button
         type="button"
         aria-label={label}
+        className={styles.trigger}
         onMouseDown={(e) => {
-          // IMPORTANT: prevent parent <label> from toggling checkbox
           e.preventDefault();
           e.stopPropagation();
         }}
@@ -124,22 +125,6 @@ export default function InfoTip({ label, title, body, href, linkText }) {
           e.preventDefault();
           e.stopPropagation();
           setOpen((v) => !v);
-        }}
-        style={{
-          width: 18,
-          height: 18,
-          borderRadius: 999,
-          border: "1px solid #cfcfcf",
-          background: "#fff",
-          color: "#444",
-          fontSize: 12,
-          fontWeight: 700,
-          lineHeight: "16px",
-          cursor: "pointer",
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 0,
         }}
       >
         i
@@ -150,40 +135,24 @@ export default function InfoTip({ label, title, body, href, linkText }) {
           <div
             ref={tipRef}
             role="tooltip"
-            // STOP click-through to the label/text underneath
             onMouseDownCapture={(e) => {
               e.preventDefault();
               e.stopPropagation();
             }}
             onMouseEnter={openNow}
             onMouseLeave={closeSoon}
-            style={{
-              position: "fixed",
-              top: pos.top,
-              left: pos.left,
-              width: 280,
-              padding: 12,
-              borderRadius: 12,
-              border: "1px solid #e6e6e6",
-              background: "white",
-              boxShadow: "0 10px 24px rgba(0, 0, 0, 0.12)",
-
-              // Win every stacking battle + ensure clickable
-              zIndex: 2147483647,
-              pointerEvents: "auto",
-
-              textAlign: "left",
-            }}
+            className={styles.tooltip}
+            style={{ position: "fixed", top: pos.top, left: pos.left }}
           >
-            {title && <div style={{ fontWeight: 700, marginBottom: 6 }}>{title}</div>}
-            {body && <div style={{ fontSize: 13, lineHeight: 1.35, color: "#333" }}>{body}</div>}
+            {title && <div className={styles.title}>{title}</div>}
+            {body && <div className={styles.body}>{body}</div>}
 
             {href && (
-              <div style={{ marginTop: 8 }}>
+              <div className={styles.linkRow}>
                 <button
                   type="button"
+                  className={styles.link}
                   onMouseDown={(e) => {
-                    // prevent label toggle / click-through
                     e.preventDefault();
                     e.stopPropagation();
                   }}
@@ -191,16 +160,6 @@ export default function InfoTip({ label, title, body, href, linkText }) {
                     e.preventDefault();
                     e.stopPropagation();
                     window.open(href, "_blank", "noopener,noreferrer");
-                  }}
-                  style={{
-                    border: "none",
-                    background: "transparent",
-                    padding: 0,
-                    fontSize: 13,
-                    fontWeight: 700,
-                    color: "#111",
-                    textDecoration: "underline",
-                    cursor: "pointer",
                   }}
                 >
                   {linkText || "Learn more"}

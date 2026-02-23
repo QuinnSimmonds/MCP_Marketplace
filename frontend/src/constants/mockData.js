@@ -1,0 +1,32 @@
+export const MOCK_MCP_LISTINGS = [
+    {
+        id: "mcp-foia-retriever",
+        name: "FOIA Document Retriever",
+        category: "Data Access / Retrieval",
+        businessPurpose: "Work Automation",
+        maturity: "Pilot",
+        agencies: ["DOJ", "DOS"],
+        status: "Approved",
+        description: "Retrieves FOIA-related documents from internal repositories with metadata normalization.",
+    },
+    {
+        id: "mcp-policy-summarizer",
+        name: "Policy Summarizer",
+        category: "Document Processing",
+        businessPurpose: "Streamline Workflow",
+        maturity: "Prototype",
+        agencies: ["GSA"],
+        status: "Approved",
+        description: "Summarizes policy docs and extracts key requirements for review workflows.",
+    },
+    {
+        id: "mcp-audit-log-exporter",
+        name: "Audit Log Exporter",
+        category: "Security / Compliance",
+        businessPurpose: "Auditing / Security Reporting",
+        maturity: "Production",
+        agencies: ["DHS", "DoD"],
+        status: "Approved",
+        description: "Exports audit logs into a standardized format for downstream compliance pipelines.",
+    },
+];

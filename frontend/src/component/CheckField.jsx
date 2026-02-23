@@ -1,3 +1,6 @@
+import InfoTip from "./InfoTip.jsx";
+import styles from "./CheckField.module.css";
+
 export default function CheckField({
   label,
   required,
@@ -6,10 +9,10 @@ export default function CheckField({
   children,
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    <div className={styles.wrapper}>
 
       {/* Label — OUTSIDE */}
-      <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+      <div className={styles.label}>
         {label}{required ? " *" : ""}
         {tip?.body && (
           <InfoTip
@@ -23,20 +26,13 @@ export default function CheckField({
       </div>
 
       {/* Box — ONLY the control */}
-      <div
-        style={{
-          borderRadius: 14,
-          border: error ? "1px solid crimson" : "1px solid #e6e6e6",
-          background: error ? "#fff5f5" : "#fafafa",
-          padding: 14,
-        }}
-      >
+      <div className={`${styles.box} ${error ? styles.boxError : styles.boxDefault}`}>
         {children}
       </div>
 
       {/* Error — bottom like other fields */}
       {error && (
-        <div style={{ color: "crimson", fontSize: 13 }}>
+        <div className={styles.error}>
           {error}
         </div>
       )}
