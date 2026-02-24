@@ -1,0 +1,42 @@
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.headerRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.labelGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    min-width: 0;
+}
+
+.labelText {
+    white-space: nowrap;
+}
+
+.rightMeta {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111;
+    white-space: nowrap;
+}
+
+.fieldBody {
+    min-width: 0;
+}
+
+.error {
+    margin-top: 2px;
+    color: crimson;
+    font-size: 13px;
+}

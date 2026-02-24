@@ -1,22 +1,22 @@
-import React from "react";
 import InfoTip from "./InfoTip.jsx";
+import styles from "./FormField.module.css";
 
 export default function FormField({
   label,
   required,
   tip,
-  right,      // node on the right side of header (counter, etc.)
+  right,
   error,
   children,
   topMargin = 14,
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: topMargin, minWidth: 0 }}>
+    <div className={styles.field} style={{ marginTop: topMargin }}>
       {/* Header row: left label + right meta */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+      <div className={styles.headerRow}>
         {/* Left side */}
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 600, minWidth: 0 }}>
-          <span style={{ whiteSpace: "nowrap" }}>
+        <div className={styles.labelGroup}>
+          <span className={styles.labelText}>
             {label}
             {required ? " *" : ""}
           </span>
@@ -34,17 +34,17 @@ export default function FormField({
 
         {/* Right side */}
         {right ? (
-          <div style={{ fontSize: 13, fontWeight: 600, color: "#111", whiteSpace: "nowrap" }}>
+          <div className={styles.rightMeta}>
             {right}
           </div>
         ) : null}
       </div>
 
       {/* Field */}
-      <div style={{ minWidth: 0 }}>{children}</div>
+      <div className={styles.fieldBody}>{children}</div>
 
       {/* Error ALWAYS at bottom */}
-      {error ? <div style={{ marginTop: 2, color: "crimson", fontSize: 13 }}>{error}</div> : null}
+      {error ? <div className={styles.error}>{error}</div> : null}
     </div>
   );
 }
