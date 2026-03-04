@@ -14,7 +14,6 @@ yarn-error.log*
 
 # --- Backend (Python/FastAPI) ---
 backend/mcp_venv/
-backend/mcp_venv_chatbot/
 backend/.env
 __pycache__/
 backend/*.pyc

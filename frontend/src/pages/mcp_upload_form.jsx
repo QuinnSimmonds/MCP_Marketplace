@@ -312,7 +312,7 @@ export default function SubmitMCP() {
 
     // Description Constants for form
     const descLen = form.description.trim().length;   // Total number of characters
-    const metLimit = descLen <= DESCRIPTION_MAX;        // Determines if min characters are met
+    const metLimit = descLen <= DESCRIPTION_MAX;        // Determines if max characters are met
 
     const descTouched = !!touched.description;
     const descInvalid = descLen > DESCRIPTION_MAX;
