@@ -1,4 +1,5 @@
 import React, {useEffect, useMemo, useState, useRef} from "react";
+import {useNavigate} from "react-router-dom";
 import FormField from "../component/FormField.jsx";
 import CheckField from "../component/CheckField.jsx";
 import Button from "../component/Button.jsx";
@@ -55,7 +56,7 @@ const MATURITY_LEVELS = [
     "Production",
 ];
 
-    const DESCRIPTION_MIN = 1500;
+    const DESCRIPTION_MAX = 1500;
     const TAG_LIMIT = 12;
 
 function isValidUrl(value) {
@@ -118,7 +119,7 @@ export default function SubmitMCP() {
         if (!form.maturityLevel) errors.maturityLevel = "Maturity level is required.";
 
         if (!form.description.trim()) errors.description = "Description is required.";
-        else if (form.description.trim().length < DESCRIPTION_MIN)
+        else if (form.description.trim().length > DESCRIPTION_MAX)
                 errors.description = "Please add a bit more detail (at least 1500 characters).";
 
         if (!form.agencies.trim()) errors.agencies = "Relevant agencies are required.";
@@ -186,7 +187,7 @@ export default function SubmitMCP() {
 
       } catch (err) {
           setSubmitState({
-              status: "error",
+              status: 'error: ' + err,
               message: "Something went wrong. Try again.",
           });
       }
@@ -311,10 +312,10 @@ export default function SubmitMCP() {
 
     // Description Constants for form
     const descLen = form.description.trim().length;   // Total number of characters
-    const metMin = descLen >= DESCRIPTION_MIN;        // Determines if min characters are met
+    const metLimit = descLen <= DESCRIPTION_MAX;        // Determines if min characters are met
 
     const descTouched = !!touched.description;
-    const descInvalid = descLen < DESCRIPTION_MIN;
+    const descInvalid = descLen > DESCRIPTION_MAX;
 
     const descCounterColor = !descTouched
         ? "#555"
@@ -322,6 +323,8 @@ export default function SubmitMCP() {
             ? "crimson"
             : "#15803d"
 
+    // Cancel button => takes you back home
+    const navigate = useNavigate();
 
     return (
         <div className={styles.page}>
@@ -334,8 +337,15 @@ export default function SubmitMCP() {
                 <div className={styles.nistNote}>
                     <b>NIST AI RMF note (MVP):</b> This marketplace review workflow references the NIST AI Risk
                     Management Framework (Govern, Map, Measure, Manage). In the MVP, submitters attest they are
-                    providing accurate metadata and have considered applicable guidance; formal compliance checks
-                    occur in Security Review.
+                    providing accurate metadata and have considered applicable guidance:
+                    <a
+                        href="https://www.nist.gov/itl/ai-risk-management-framework"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <b> click to learn more</b>
+                    </a>.
+                    Formal compliance checks occur in Security Review in order to be approved for publishing.
                 </div>
             </header>
 
@@ -625,9 +635,9 @@ export default function SubmitMCP() {
                   )}
                   right={
                     <span style={{ color: descCounterColor }}>
-                      {metMin
-                        ? `✓ ${descLen} characters provided`
-                        : `${descLen} of ${DESCRIPTION_MIN} required`}
+                      {metLimit
+                        ? `✓ ${descLen} / ${DESCRIPTION_MAX} characters`
+                        : `${descLen} / ${DESCRIPTION_MAX} characters`}
                     </span>
                   }
                   error={err("description")}
@@ -679,6 +689,9 @@ export default function SubmitMCP() {
                 <div className={styles.submitRow}>
                     <Button type="submit">
                       Upload MCP Server
+                    </Button>
+                    <Button onClick={() => navigate("/")}>
+                      Cancel
                     </Button>
                 </div>
             </form>
