@@ -120,7 +120,7 @@ export default function SubmitMCP() {
 
         if (!form.description.trim()) errors.description = "Description is required.";
         else if (form.description.trim().length > DESCRIPTION_MAX)
-                errors.description = "Please add a bit more detail (at least 1500 characters).";
+                errors.description = "Exceeded Character Limit (Maximum 1500 Characters Allowed).";
 
         if (!form.agencies.trim()) errors.agencies = "Relevant agencies are required.";
         if (!form.nistAttestation) errors.nistAttestation = "You must confirm Nist AI RMF alignment.";
