@@ -1,6 +1,6 @@
 import {useState} from "react";
 
-import chatbotIcon from '../../../assets/chatbotIcon.png'
+import chatbotIcon from '../../assets/chatbotIcon.png'
 import ChatForm from '../Chatbot/ChatForm'
 import ChatMessage from '../Chatbot/ChatMessage'
 

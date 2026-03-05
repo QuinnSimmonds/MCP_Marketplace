@@ -1,4 +1,4 @@
-import chatbotIcon from "../../../assets/chatbotIcon.png";
+import chatbotIcon from "../../assets/chatbotIcon.png";
 
 const ChatbotIcon = () => {
   return (
