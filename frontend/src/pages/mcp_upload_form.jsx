@@ -38,6 +38,7 @@ const CATEGORIES = [
     "Document Processing / OCR",
     "Knowledge Retrieval / Search",
     "Data Integration / ETL",
+    "Data Management",
     "Analytics / Reporting",
     "Monitoring / Alerting",
     "Security / Compliance",
@@ -56,8 +57,21 @@ const MATURITY_LEVELS = [
     "Production",
 ];
 
-    const DESCRIPTION_MAX = 1500;
-    const TAG_LIMIT = 12;
+const DESCRIPTION_MAX = 1500;
+const TAG_LIMIT = 12;
+
+const INITIAL_FORM = {
+    name: "",
+    githubUrl: "",
+    businessPurpose: "",
+    category: "",
+    maturityLevel: "",
+    agencies: "",
+    tags: "",
+    description: "",
+    nistAttestation: false,
+}
+
 
 function isValidUrl(value) {
     try {
@@ -79,17 +93,7 @@ function FieldError({ field, touched, requiredErrors }) {
     }
 
 export default function SubmitMCP() {
-    const [form, setForm] = useState({
-        name: "",
-        githubUrl: "",
-        businessPurpose: "",
-        category: "",
-        maturityLevel: "",
-        agencies: "",
-        tags: "",
-        description: "",
-        nistAttestation: false,
-    });
+    const [form, setForm] = useState(INITIAL_FORM);
 
     const [touched, setTouched] = useState({});
     const [submitState, setSubmitState] = useState({
@@ -185,13 +189,28 @@ export default function SubmitMCP() {
 
           console.log("Backend response:", data);
 
+          setForm(INITIAL_FORM);
+          setCustomCategory("");
+          setAgencyQuery("");
+          setTagQuery("");
+          setTouched({});
+          setTagsMsg("");
+          setHighlightIndex(0);
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+
+          setTimeout(() => {
+              setSubmitState({status: "idle", message: ""});
+          }, 4000)
+
       } catch (err) {
           setSubmitState({
-              status: 'error: ' + err,
+              status: "error",
               message: "Something went wrong. Try again.",
           });
+          console.error(err);
       }
-}
+    }
 
     const inputClass = (field) =>
         touched[field] && requiredErrors[field]
