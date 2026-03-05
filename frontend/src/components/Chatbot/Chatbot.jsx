@@ -1,8 +1,8 @@
 import {useState} from "react";
 
 import chatbotIcon from '../../../assets/chatbotIcon.png'
-import ChatForm from '../../components/Chatbot/ChatForm'
-import ChatMessage from '../../components/Chatbot/ChatMessage'
+import ChatForm from '../Chatbot/ChatForm'
+import ChatMessage from '../Chatbot/ChatMessage'
 
 import styles from "./Chatbot.module.css";
 

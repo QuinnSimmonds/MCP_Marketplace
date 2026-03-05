@@ -1,4 +1,4 @@
-import styles from "../../pages/Chatbot/Chatbot.module.css";
+import styles from "./Chatbot.module.css";
 import {useRef} from "react";
 
 const ChatForm = ({chatHistory, setChatHistory, generateBotResponse}) => {

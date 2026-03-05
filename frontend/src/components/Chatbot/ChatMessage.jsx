@@ -1,5 +1,5 @@
 import ChatbotIcon from "./ChatbotIcon.jsx";
-import styles from "../../pages/Chatbot/Chatbot.module.css";
+import styles from "./Chatbot.module.css";
 
 const ChatMessage = ({chat}) => {
 
