@@ -1,7 +1,6 @@
 import React, {useEffect, useMemo, useState, useRef} from "react";
-import FormField from "../component/FormField.jsx";
-import CheckField from "../component/CheckField.jsx";
-import Button from "../component/Button.jsx";
+import FormField from "../../components/FormField/FormField";
+import Button from "../../components/Button/Button";
 import styles from "./mcp_upload_form.module.css";
 
 const CFO_ACT_AGENCIES = [

@@ -1,4 +1,4 @@
-import Pill from "./Pill";
+import Pill from "../Pill/Pill.jsx";
 import styles from "./ListingCard.module.css";
 
 export default function ListingCard({ item }) {

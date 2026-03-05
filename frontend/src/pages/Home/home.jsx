@@ -1,7 +1,8 @@
-import { useRole } from "../context/RoleContext";
-import { ROLES } from "../constants/roles";
-import ListingCard from "../component/ListingCard";
-import { MOCK_MCP_LISTINGS } from "../constants/mockData";
+import { useRole } from "../../context/RoleContext";
+import { ROLES } from "../../constants/roles";
+import ListingCard from "../../components/ListingCard/ListingCard";
+import Chatbot from "../Chatbot/Chatbot.jsx";
+import { MOCK_MCP_LISTINGS } from "../../constants/mockData";
 import styles from "./home.module.css";
 
 function Hero({ role }) {
@@ -31,6 +32,8 @@ function Catalog({ listings }) {
                     <ListingCard key={item.id} item={item} />
                 ))}
             </div>
+
+            <Chatbot />
         </div>
     );
 }

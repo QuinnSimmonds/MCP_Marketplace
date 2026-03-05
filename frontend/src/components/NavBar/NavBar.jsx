@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { useRole } from "../context/RoleContext";
-import { ROLES, ROLE_LABELS, ROLE_COLORS } from "../constants/roles";
+import { useRole } from "../../context/RoleContext.jsx";
+import { ROLES, ROLE_LABELS, ROLE_COLORS } from "../../constants/roles.js";
 import styles from "./NavBar.module.css";
 
 function roleButtonStyle(role, buttonRole) {
