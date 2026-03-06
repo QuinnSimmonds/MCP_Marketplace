@@ -1,8 +1,10 @@
+
 import { useRole } from "../context/RoleContext";
 import { ROLES } from "../constants/roles";
 import ListingCard from "../component/ListingCard";
 import { MOCK_MCP_LISTINGS } from "../constants/mockData";
 import styles from "./home.module.css";
+import { Link } from "react-router-dom"; 
 
 function Hero({ role }) {
     return (
@@ -28,7 +30,14 @@ function Catalog({ listings }) {
             </div>
             <div className={styles.grid}>
                 {listings.map((item) => (
-                    <ListingCard key={item.id} item={item} />
+                    <Link 
+                        key={item.id}
+                        to={`/mcp/${item.id}`}
+                        style={{ textDecoration: "none", color: "inherit" }}
+                    >
+                        <ListingCard  item={item} />
+                    </Link>
+
                 ))}
             </div>
         </div>
