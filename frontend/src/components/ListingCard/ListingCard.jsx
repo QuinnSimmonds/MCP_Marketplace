@@ -16,7 +16,11 @@ export default function ListingCard({ item }) {
             </div>
             <div className={styles.tags}>
                 <Pill>{item.category}</Pill>
-                <Pill>Agencies: {item.agencies.join(", ")}</Pill>
+                <Pill
+                    className={styles.agenciesPill}
+                >
+                    Agencies: {item.agencies.join(", ")}
+                </Pill>
             </div>
         </div>
     );

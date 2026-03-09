@@ -20,7 +20,7 @@ const ChatForm = ({chatHistory, setChatHistory, generateBotResponse}) => {
         // Add a "Thinking..." placeholder for the bot's response
         setTimeout(() => {
             // Add a "Thinking..." placeholder for the bot's response
-            setChatHistory((history) => [...history, {role: "bot", text: "Thinking..."}]);
+            setChatHistory((history) => [...history, {role: "bot", text: "Searching..."}]);
 
             // Call function to generate bot's response
             generateBotResponse([...chatHistory, {role: "user", text: userMessage}]);

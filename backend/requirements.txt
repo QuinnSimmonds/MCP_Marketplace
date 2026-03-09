@@ -3,3 +3,7 @@ uvicorn==0.40.0
 python-dotenv==1.0.1
 sqlmodel==0.0.34
 psycopg2-binary==2.9.11
+
+ollama
+pgvector
+psycopg2-binary

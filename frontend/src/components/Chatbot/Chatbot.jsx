@@ -11,7 +11,64 @@ function Chatbot() {
     const [isMinimized, setIsMinimized] = useState(false);
     const [chatHistory, setChatHistory] = useState([]);
     const [showChatbot, setShowChatbot] = useState(false);
-    const generateBotResponse = (history) => {console.log(history);}
+
+    function formatRecommendationResponse(data) {
+    if (!data.length) {
+        return "I'm sorry. I couldn't find any matching MCPs for that request.";
+    }
+
+    if (data.length === 1) {
+        return `Of course! The best matching MCP server I found is:\n\n${data[0].name}`;
+    }
+
+    if (data.length === 2) {
+        return `Of course! Here are the most relevant MCP servers I found:\n\nBest match: ${data[0].name}\n\nAlternative: ${data[1].name}`;
+    }
+
+    const bestMatch = data[0].name;
+    const others = data
+        .slice(1)
+        .map((item, index) => `${index + 1}. ${item.name}`)
+        .join("\n");
+
+    return `Of course! Here are the most relevant MCP servers I found:\n\nBest match: ${bestMatch}\n\nOther related MCP servers:\n${others}`;
+}
+
+    const generateBotResponse = async (history) => {
+        const userMessage = history[history.length - 1]?.text;
+
+        if (!userMessage) return;
+
+        try {
+            const response = await fetch(
+                `http://localhost:8000/api/recommend?query=${encodeURIComponent(userMessage)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch recommendations");
+            }
+
+            const data = await response.json();
+            const botText = formatRecommendationResponse(data);
+
+            setChatHistory((prev) => {
+                const updated = [...prev];
+                updated[updated.length - 1] = { role: "bot", text: botText };
+                return updated;
+            });
+        }
+        catch (error) {
+            setChatHistory((prev) => {
+                const updated = [...prev];
+                updated[updated.length - 1] = {
+                    role: "bot",
+                    text: "Something went wrong while getting recommendations."
+                };
+                return updated;
+            })
+            console.error(error);
+        }
+    };
 
     return (
         <div
@@ -67,7 +124,7 @@ function Chatbot() {
                              alt="Chatbot"
                              className={styles.messageIcon}/>
                         <p>Hey there! 👋<br />
-                        How can I help you today?</p>
+                        Can I help you find an MCP server?</p>
                     </div>
 
                     {/* Dynamically renders the chat history */}
