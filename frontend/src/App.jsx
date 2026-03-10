@@ -14,7 +14,7 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/submit" element={<SubmitMCP />} />
             </Routes>
-            <Footer text="MCP Marketplace"/>
+            <Footer text="FED MCP"/>
         </>    
     );
 }
