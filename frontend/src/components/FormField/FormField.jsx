@@ -1,4 +1,4 @@
-import InfoTip from "./InfoTip.jsx";
+import InfoTip from "../InfoTip/InfoTip.jsx";
 import styles from "./FormField.module.css";
 
 export default function FormField({

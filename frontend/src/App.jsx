@@ -1,7 +1,8 @@
 import { Routes, Route} from 'react-router-dom';
-import Navbar from "./component/NavBar";
-import SubmitMCP from "./pages/mcp_upload_form.jsx";
-import Home from "./pages/home.jsx";
+import Navbar from "./components/NavBar/NavBar.jsx";
+import SubmitMCP from "./pages/MCPUploadForm/mcp_upload_form.jsx";
+import Home from "./pages/Home/home.jsx";
+import Footer from "./components/Footer.jsx";
 
 
 
@@ -13,6 +14,7 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/submit" element={<SubmitMCP />} />
             </Routes>
+            <Footer text="FED MCP"/>
         </>    
     );
 }
