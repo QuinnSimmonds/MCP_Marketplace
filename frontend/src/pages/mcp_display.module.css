@@ -1,0 +1,46 @@
+.page { 
+    padding: 2rem; 
+}
+.container { 
+    max-width: 800px; 
+    margin: 0 auto; 
+}
+.header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: flex-start;
+     margin-bottom: 2rem; 
+    }
+.name { 
+    font-size: 1.8rem; 
+    margin: 0 0 0.5rem 0; }
+.description { 
+    color: #555; 
+    margin: 0; 
+}
+.pills { 
+    display: flex; 
+    gap: 0.5rem; 
+    flex-shrink: 0; 
+}
+.section { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 1.5rem; 
+}
+.field { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 0.5rem; 
+}
+.label { 
+    font-weight: 600; 
+    font-size: 0.85rem; 
+    text-transform: uppercase; 
+    color: #888; 
+}
+.pillRow { 
+    display: flex; 
+    gap: 0.5rem; 
+    flex-wrap: wrap; 
+}
