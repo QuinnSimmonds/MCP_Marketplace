@@ -1,7 +1,7 @@
 from sqlmodel import Session
-from models.mcp import MCP
+from models.mcp import MCP, MCPStatus
 from schemas.mcp_request import MCPRequest
-from models.mcp import MCPStatus
+from rag.embeddings import build_embedding_text, generate_embedding
 
 def create_mcp(
     session: Session,
@@ -20,6 +20,15 @@ def create_mcp(
         nist_attestation=submission_data.nistAttestation,
         status=MCPStatus.pending_review
     )
+
+    try:
+        # Build the semantic text for the MCP
+        embedding_text = build_embedding_text(db_submission)
+
+        # Generate vector embedding
+        db_submission.embedding = generate_embedding(embedding_text)
+    except Exception as e:
+        print(f"Embedding failed: {e}")
 
     session.add(db_submission)
     session.commit()

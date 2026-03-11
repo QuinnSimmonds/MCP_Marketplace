@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useState, useRef} from "react";
-import FormField from "../component/FormField.jsx";
-import CheckField from "../component/CheckField.jsx";
-import Button from "../component/Button.jsx";
+import FormField from "../../components/FormField/FormField";
+import {useNavigate} from "react-router-dom";
+import Button from "../../components/Button/Button";
 import styles from "./mcp_upload_form.module.css";
 
 const CFO_ACT_AGENCIES = [
@@ -37,6 +37,7 @@ const CATEGORIES = [
     "Document Processing / OCR",
     "Knowledge Retrieval / Search",
     "Data Integration / ETL",
+    "Data management",
     "Analytics / Reporting",
     "Monitoring / Alerting",
     "Security / Compliance",
@@ -55,8 +56,20 @@ const MATURITY_LEVELS = [
     "Production",
 ];
 
-    const DESCRIPTION_MIN = 1500;
+    const DESCRIPTION_MAX = 1500;
     const TAG_LIMIT = 12;
+
+    const INITIAL_FORM = {
+        name: "",
+        githubUrl: "",
+        businessPurpose: "",
+        category: "",
+        maturityLevel: "",
+        agencies: "",
+        tags: "",
+        description: "",
+        nistAttestation: false,
+    }
 
 function isValidUrl(value) {
     try {
@@ -78,17 +91,7 @@ function FieldError({ field, touched, requiredErrors }) {
     }
 
 export default function SubmitMCP() {
-    const [form, setForm] = useState({
-        name: "",
-        githubUrl: "",
-        businessPurpose: "",
-        category: "",
-        maturityLevel: "",
-        agencies: "",
-        tags: "",
-        description: "",
-        nistAttestation: false,
-    });
+    const [form, setForm] = useState(INITIAL_FORM);
 
     const [touched, setTouched] = useState({});
     const [submitState, setSubmitState] = useState({
@@ -118,8 +121,9 @@ export default function SubmitMCP() {
         if (!form.maturityLevel) errors.maturityLevel = "Maturity level is required.";
 
         if (!form.description.trim()) errors.description = "Description is required.";
-        else if (form.description.trim().length < DESCRIPTION_MIN)
-                errors.description = "Please add a bit more detail (at least 1500 characters).";
+
+        else if (form.description.trim().length > DESCRIPTION_MAX)
+                errors.description = "Exceeded Character Limit (Maximum 1500 Characters Allowed).";
 
         if (!form.agencies.trim()) errors.agencies = "Relevant agencies are required.";
         if (!form.nistAttestation) errors.nistAttestation = "You must confirm Nist AI RMF alignment.";
@@ -136,61 +140,78 @@ export default function SubmitMCP() {
     }
 
     async function onSubmit(e) {
-      e.preventDefault();
+        e.preventDefault();
 
-      setTouched({
-          name: true,
-          githubUrl: true,
-          businessPurpose: true,
-          category: true,
-          maturityLevel: true,
-          description: true,
-          tags: true,
-          agencies: true,
-          nistAttestation: true,
-      });
+        setTouched({
+            name: true,
+            githubUrl: true,
+            businessPurpose: true,
+            category: true,
+            maturityLevel: true,
+            description: true,
+            tags: true,
+            agencies: true,
+            nistAttestation: true,
+        });
 
-      if (Object.keys(requiredErrors).length) {
-          setSubmitState({
-              status: "error",
-              message: "Fix the highlighted fields and try again."
-          });
-          return;
-      }
+        if (Object.keys(requiredErrors).length) {
+            setSubmitState({
+                status: "error",
+                message: "Fix the highlighted fields and try again."
+            });
+            return;
+        }
 
-      try {
-          const payload = {
-              ...form,
-              category: form.category === "Other" ? customCategory.trim() : form.category,
-          };
-          const response = await fetch("http://localhost:8000/api/mcp-submissions/", {
-              method: "POST",
-              headers: {
-                  "Content-Type": "application/json",
-              },
-              body: JSON.stringify(payload),
-          });
+        try {
+            const payload = {
+                ...form,
+                category: form.category === "Other" ? customCategory.trim() : form.category,
+            };
+            const response = await fetch("http://localhost:8000/api/mcp-submissions/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+            });
 
-          if (!response.ok) {
-              throw new Error("Submission failed");
-          }
+            if (!response.ok) {
+                throw new Error("Submission failed");
+            }
 
-          const data = await response.json();
+            const data = await response.json();
 
-          setSubmitState({
-              status: "success",
-              message: "Submission received. Your MCP server is now Pending Review.",
-          });
+            setSubmitState({
+                status: "success",
+                message: "Submission received. Your MCP server is now Pending Review.",
+            });
 
-          console.log("Backend response:", data);
+            console.log("Backend response:", data);
 
-      } catch (err) {
-          setSubmitState({
-              status: "error",
-              message: "Something went wrong. Try again.",
-          });
-      }
-}
+            setForm(INITIAL_FORM);
+            setCustomCategory("");
+            setAgencyQuery("");
+            setTagQuery("");
+            setTouched({});
+            setTagsMsg("");
+            setHighlightIndex(0);
+
+            window.scrollTo({top: 0, behavior: "smooth"});
+
+            setTimeout(() => {
+                setSubmitState({status: "idle", message: ""});
+            }, 4000)
+
+
+        } catch (err) {
+            setSubmitState({
+                status: "error: ",
+                message: "Something went wrong. Try again.",
+            });
+            console.log(err);
+        }
+    }
+
 
     const inputClass = (field) =>
         touched[field] && requiredErrors[field]
@@ -311,10 +332,11 @@ export default function SubmitMCP() {
 
     // Description Constants for form
     const descLen = form.description.trim().length;   // Total number of characters
-    const metMin = descLen >= DESCRIPTION_MIN;        // Determines if min characters are met
+    const metLimit = descLen <= DESCRIPTION_MAX;        // Determines if max characters are met
+
 
     const descTouched = !!touched.description;
-    const descInvalid = descLen < DESCRIPTION_MIN;
+    const descInvalid = descLen > DESCRIPTION_MAX;
 
     const descCounterColor = !descTouched
         ? "#555"
@@ -322,6 +344,8 @@ export default function SubmitMCP() {
             ? "crimson"
             : "#15803d"
 
+    // Cancel button => takes you back home
+    const navigate = useNavigate();
 
     return (
         <div className={styles.page}>
@@ -334,8 +358,15 @@ export default function SubmitMCP() {
                 <div className={styles.nistNote}>
                     <b>NIST AI RMF note (MVP):</b> This marketplace review workflow references the NIST AI Risk
                     Management Framework (Govern, Map, Measure, Manage). In the MVP, submitters attest they are
-                    providing accurate metadata and have considered applicable guidance; formal compliance checks
-                    occur in Security Review.
+                    providing accurate metadata and have considered applicable guidance:
+                    <a
+                        href="https://www.nist.gov/itl/ai-risk-management-framework"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <b> click to learn more</b>
+                    </a>.
+                    Formal compliance checks occur in Security Review in order to be approved for publishing.
                 </div>
             </header>
 
@@ -625,9 +656,9 @@ export default function SubmitMCP() {
                   )}
                   right={
                     <span style={{ color: descCounterColor }}>
-                      {metMin
-                        ? `✓ ${descLen} characters provided`
-                        : `${descLen} of ${DESCRIPTION_MIN} required`}
+                      {metLimit
+                        ? `✓ ${descLen} / ${DESCRIPTION_MAX} characters`
+                        : `${descLen} / ${DESCRIPTION_MAX} characters`}
                     </span>
                   }
                   error={err("description")}
@@ -679,6 +710,9 @@ export default function SubmitMCP() {
                 <div className={styles.submitRow}>
                     <Button type="submit">
                       Upload MCP Server
+                    </Button>
+                    <Button onClick={() => navigate("/")}>
+                      Cancel
                     </Button>
                 </div>
             </form>

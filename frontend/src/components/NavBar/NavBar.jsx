@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { useRole } from "../context/RoleContext";
-import { ROLES, ROLE_LABELS, ROLE_COLORS } from "../constants/roles";
+import { useRole } from "../../context/RoleContext.jsx";
+import { ROLES, ROLE_LABELS, ROLE_COLORS } from "../../constants/roles.js";
 import styles from "./NavBar.module.css";
 
 function roleButtonStyle(role, buttonRole) {
@@ -19,9 +19,12 @@ export default function Navbar() {
   return (
     <div className={styles.navbar}>
       <div className={styles.inner}>
-        <Link to="/" className={styles.brand}>
-          MCP Marketplace
-        </Link>
+        <div className={styles.leftGroup}>
+          <Link to="/" className={styles.brand}>
+            FED MCP
+          </Link>
+          <Link to="/submit" className={styles.uploadLink}>Upload MCP</Link>
+        </div>
 
         <div className={styles.rightGroup}>
           <div className={styles.toggle}>
@@ -41,7 +44,7 @@ export default function Navbar() {
             </button>
           </div>
 
-          <Link to="/submit" className={styles.uploadLink}>Upload MCP</Link>
+          
         </div>
       </div>
     </div>

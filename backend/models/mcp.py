@@ -1,5 +1,7 @@
 from sqlmodel import SQLModel, Field
 from typing import Optional
+from sqlalchemy import Column
+from pgvector.sqlalchemy import Vector
 from datetime import datetime, timezone
 from enum import Enum 
 
@@ -23,6 +25,12 @@ class MCP(SQLModel, table=True):
 
     status: MCPStatus = Field(
         default=MCPStatus.pending_review
+    )
+
+    # Updated model to include embedding
+    embedding: Optional[list[float]] = Field(
+        default=None,
+        sa_column=Column(Vector(768), nullable=True)
     )
 
     created_at: datetime = Field(

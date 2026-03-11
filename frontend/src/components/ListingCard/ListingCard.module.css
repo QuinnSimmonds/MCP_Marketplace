@@ -2,7 +2,7 @@
     border: 1px solid #e6e6e6;
     border-radius: 12px;
     padding: 14px;
-    background: white;
+    background: #D5D8DC;
 }
 
 .header {
@@ -18,8 +18,14 @@
 
 .description {
     margin-top: 6px;
-    color: #444;
+    color: #111;
     font-size: 13px;
+    line-height: 1.35;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
 }
 
 .pills {
@@ -27,6 +33,13 @@
     flex-direction: column;
     gap: 8px;
     align-items: flex-end;
+}
+
+.agenciesPill {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .tags {

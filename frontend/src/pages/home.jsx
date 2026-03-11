@@ -1,7 +1,7 @@
 
 import { useRole } from "../context/RoleContext";
 import { ROLES } from "../constants/roles";
-import ListingCard from "../component/ListingCard";
+import ListingCard from "../../components/ListingCard/ListingCard";
 import { MOCK_MCP_LISTINGS } from "../constants/mockData";
 import styles from "./home.module.css";
 import { Link } from "react-router-dom"; 
