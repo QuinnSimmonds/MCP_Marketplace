@@ -1,0 +1,141 @@
+import React, { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import styles from "./mcp_display.module.css";
+
+function Pill({ children }) {
+    return <span className={styles.pill}>{children}</span>;
+}
+
+function mapApiToListing(m) {
+    return {
+        id:              m.id,
+        name:            m.name            ?? m.mcp_server_name  ?? "Untitled MCP",
+        description:     m.description     ?? "",
+        status:          m.status          ?? "Pending",
+        maturity:        m.maturity        ?? m.maturity_level   ?? "MVP",
+        category:        m.category        ?? "Uncategorized",
+        businessPurpose: m.businessPurpose ?? m.business_purpose ?? "",
+        githubUrl:       m.githubUrl       ?? m.github_url       ?? "",
+        tags: Array.isArray(m.tags)
+            ? m.tags
+            : typeof m.tags === "string" && m.tags.trim()
+                ? m.tags.split(",").map((s) => s.trim())
+                : [],
+        agencies: Array.isArray(m.agencies)
+            ? m.agencies
+            : typeof m.agencies === "string" && m.agencies.trim()
+                ? m.agencies.split(",").map((s) => s.trim())
+                : [],
+    };
+}
+
+export default function McpDisplay() {
+    const { id } = useParams();
+
+    const [listing, setListing] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError]     = useState("");
+
+    useEffect(() => {
+        const load = async () => {
+            try {
+                setLoading(true);
+                setError("");
+
+                const res = await fetch("http://localhost:8000/api/mcp-submissions/");
+                if (!res.ok) throw new Error(`API error: ${res.status}`);
+
+                const data = await res.json();
+                const match = data.find((m) => String(m.id) === String(id));
+                if (!match) throw new Error("Listing not found.");
+                setListing(mapApiToListing(match));
+            } catch (e) {
+                setError(e?.message || "Failed to load listing.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        load();
+    }, [id]);
+
+    if (loading) return <div className={styles.page}><div className={styles.container}>Loading...</div></div>;
+    if (error)   return <div className={styles.page}><div className={styles.container} style={{ color: "crimson" }}>{error}</div></div>;
+    if (!listing) return <div className={styles.page}><div className={styles.container}>Listing not found.</div></div>;
+
+    const isApproved = listing.status.toLowerCase() === "approved";
+
+    return (
+        <div className={styles.page}>
+            <div className={styles.container}>
+
+                <Link to="/" className={styles.backLink}>← Back to Catalog</Link>
+
+                {/* Header */}
+                <div className={styles.header}>
+                    <div>
+                        <h1 className={styles.name}>{listing.name}</h1>
+                        <p className={styles.description}>{listing.description}</p>
+                    </div>
+                    <div className={styles.pills}>
+                        <Pill>{isApproved ? "✓ Approved" : listing.status}</Pill>
+                        <Pill>{listing.maturity}</Pill>
+                    </div>
+                </div>
+
+                {/* Details */}
+                <div className={styles.section}>
+
+                    <div className={styles.field}>
+                        <span className={styles.label}>Category</span>
+                        <Pill>{listing.category}</Pill>
+                    </div>
+
+                    {listing.businessPurpose && (
+                        <div className={styles.field}>
+                            <span className={styles.label}>Business Purpose</span>
+                            <span className={styles.value}>{listing.businessPurpose}</span>
+                        </div>
+                    )}
+
+                    {listing.githubUrl && (
+                        <div className={styles.field}>
+                            <span className={styles.label}>GitHub</span>
+                            <a
+                                href={listing.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.link}
+                            >
+                                {listing.githubUrl}
+                            </a>
+                        </div>
+                    )}
+
+                    {listing.agencies.length > 0 && (
+                        <div className={styles.field}>
+                            <span className={styles.label}>Agencies</span>
+                            <div className={styles.pillRow}>
+                                {listing.agencies.map((agency) => (
+                                    <Pill key={agency}>{agency}</Pill>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {listing.tags.length > 0 && (
+                        <div className={styles.field}>
+                            <span className={styles.label}>Tags</span>
+                            <div className={styles.pillRow}>
+                                {listing.tags.map((tag) => (
+                                    <Pill key={tag}>{tag}</Pill>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                </div>
+            </div>
+        </div>
+    );
+}

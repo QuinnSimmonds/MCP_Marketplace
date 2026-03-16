@@ -92,6 +92,11 @@ From the backend/:
 cd backend
 source mcp_venv/bin/activate
 uvicorn main:app --reload
+
+widnows: 
+cd backend
+mcp_venv\Scripts\activate
+uvicorn main:app --reload
 ```
 
 * API: [http://localhost:8000](http://localhost:8000)
