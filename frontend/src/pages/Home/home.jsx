@@ -81,7 +81,7 @@ export default function Home() {
           setLoading(true);
           setError("");
 
-          const res = await fetch("http://localhost:8000/api/mcp-submissions/");
+          const res = await fetch(`http://localhost:8000/api/mcp-submissions/?role=${role}`);
           if (!res.ok) throw new Error(`API error: ${res.status}`);
 
           const data = await res.json();
@@ -97,7 +97,7 @@ export default function Home() {
       };
 
       load();
-    }, []);
+    }, [role]);
 
     return (
         <div className={styles.page}>
