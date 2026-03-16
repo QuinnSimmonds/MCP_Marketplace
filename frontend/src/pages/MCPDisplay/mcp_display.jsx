@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useRole } from "../../context/RoleContext";
 import styles from "./mcp_display.module.css";
 
 function Pill({ children }) {
@@ -31,6 +32,7 @@ function mapApiToListing(m) {
 
 export default function McpDisplay() {
     const { id } = useParams();
+    const { role } = useRole();
 
     const [listing, setListing] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -42,7 +44,7 @@ export default function McpDisplay() {
                 setLoading(true);
                 setError("");
 
-                const res = await fetch("http://localhost:8000/api/mcp-submissions/");
+                const res = await fetch(`http://localhost:8000/api/mcp-submissions/?role=${role}`);
                 if (!res.ok) throw new Error(`API error: ${res.status}`);
 
                 const data = await res.json();
@@ -57,7 +59,7 @@ export default function McpDisplay() {
         };
 
         load();
-    }, [id]);
+    }, [id, role]);
 
     if (loading) return <div className={styles.page}><div className={styles.container}>Loading...</div></div>;
     if (error)   return <div className={styles.page}><div className={styles.container} style={{ color: "crimson" }}>{error}</div></div>;

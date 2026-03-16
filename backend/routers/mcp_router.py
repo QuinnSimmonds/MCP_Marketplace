@@ -1,14 +1,13 @@
 from fastapi import APIRouter, Depends
-from sqlmodel import Session
+from sqlmodel import Session, select
 from db.database import get_session
 from schemas.mcp_request import MCPRequest
 from schemas.mcp_response import MCPResponse
 from services.mcp_service import create_mcp
-from sqlmodel import select
-from models.mcp import MCP
+from models.mcp import MCP, MCPStatus
+from models.roles import Role
 
 router = APIRouter(prefix="/mcp-submissions", tags=["MCP Submissions"])
-#POST /api/mcp-submissions/
 
 @router.post("/", response_model=MCPResponse)
 def submit_mcp(
@@ -18,7 +17,8 @@ def submit_mcp(
     return create_mcp(session, submission)
 
 @router.get("/", response_model=list[MCPResponse])
-def get_mcps(session: Session = Depends(get_session)):
-    mcps = session.exec(select(MCP)).all()
-    return mcps
-
+def get_mcps(role: Role = Role.AGENCY_USER, session: Session = Depends(get_session)):
+    query = select(MCP)
+    if role == Role.AGENCY_USER:
+        query = query.where(MCP.status == MCPStatus.approved)
+    return session.exec(query).all()
