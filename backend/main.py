@@ -4,8 +4,7 @@ from db.database import create_db_and_tables
 from routers.mcp_router import router as mcp_router
 from fastapi.middleware.cors import CORSMiddleware
 from routers.recommendation_router import router as recommend_router
-app = FastAPI()
-from fastapi.middleware.cors import CORSMiddleware
+from routers.security_review_router import router as security_review_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -28,3 +27,4 @@ def health():
 
 app.include_router(mcp_router, prefix="/api")
 app.include_router(recommend_router, prefix="/api")
+app.include_router(security_review_router, prefix="/api")

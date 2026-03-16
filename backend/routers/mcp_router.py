@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from db.database import get_session
 from schemas.mcp_request import MCPRequest
@@ -22,3 +22,15 @@ def get_mcps(role: Role = Role.AGENCY_USER, session: Session = Depends(get_sessi
     if role == Role.AGENCY_USER:
         query = query.where(MCP.status == MCPStatus.approved)
     return session.exec(query).all()
+
+
+@router.patch("/{mcp_id}/status", response_model=MCPResponse)
+def update_mcp_status(mcp_id: int, status: MCPStatus, session: Session = Depends(get_session)):
+    mcp = session.get(MCP, mcp_id)
+    if not mcp:
+        raise HTTPException(status_code=404, detail="MCP not found")
+    mcp.status = status
+    session.add(mcp)
+    session.commit()
+    session.refresh(mcp)
+    return mcp
