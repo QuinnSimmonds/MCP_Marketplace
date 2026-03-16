@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import { useRole } from "../../context/RoleContext";
 import { ROLES } from "../../constants/roles";
@@ -39,7 +40,14 @@ function Catalog({ listings, loading, error }) {
 
             <div className={styles.grid}>
                 {listings.map((item) => (
-                    <ListingCard key={item.id} item={item} />
+                    <Link 
+                        key={item.id}
+                        to={`/mcp/${item.id}`}
+                        style={{ textDecoration: "none", color: "inherit" }}
+                    >
+
+                        <ListingCard  item={item} />
+                    </Link>
                 ))}
             </div>
         </div>
