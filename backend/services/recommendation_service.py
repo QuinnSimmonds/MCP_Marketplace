@@ -73,11 +73,6 @@ def recommend_mcps(session: Session, user_query: str, limit: int=5, max_distance
 
     vector_str = "[" + ",".join(map(str, query_embedding)) + "]"
 
-    '''
-    When reviewer can approve MCP listings and we hide pending review, need to add filtering such that:
-    
-    WHERE status = 'approved'
-    '''
 
     sql = text("""
         SELECT id, name, github_url, business_purpose, category, 
@@ -85,7 +80,7 @@ def recommend_mcps(session: Session, user_query: str, limit: int=5, max_distance
         nist_attestation, status, created_at,
         embedding <=> CAST(:query_embedding AS vector) AS distance
         FROM mcp
-        WHERE embedding IS NOT NULL
+        WHERE status = 'approved'
         ORDER BY distance
         LIMIT 10
     """)
