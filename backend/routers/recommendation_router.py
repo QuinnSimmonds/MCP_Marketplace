@@ -14,6 +14,7 @@ def recommend(query: str, session: Session = Depends(get_session)):
             "id": r.id,
             "name": r.name,
             "description": r.description,
+            "display_url": f"http://localhost:5173/mcp/{r.id}",
             "distance": r.distance,
         }
         for r in results

@@ -5,6 +5,7 @@ import { trackEvent } from "../../utils/analytics";
 import { ROLES } from "../../constants/roles";
 import Button from "../../components/Button/Button";
 import styles from "./mcp_display.module.css";
+import Chatbot from "../../components/Chatbot/Chatbot.jsx";
 
 function Pill({ children }) {
     return <span className={styles.pill}>{children}</span>;
@@ -155,6 +156,7 @@ export default function McpDisplay() {
                             </div>
                         </div>
                     )}
+                        <Chatbot/>
 
                 </div>
             </div>
