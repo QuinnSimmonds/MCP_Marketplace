@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useRole } from "../../context/RoleContext";
+import { trackEvent } from "../../utils/analytics";
 import { ROLES } from "../../constants/roles";
 import Button from "../../components/Button/Button";
 import styles from "./mcp_display.module.css";
@@ -40,6 +41,14 @@ export default function McpDisplay() {
     const [listing, setListing] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError]     = useState("");
+    const hasTrackedView = useRef(false);
+
+    useEffect(() => {
+        if (hasTrackedView.current) return;
+        hasTrackedView.current = true;
+
+        trackEvent(Number(id), "SERVER_VIEW", role);
+    }, [id, role]);
 
     useEffect(() => {
         const load = async () => {
@@ -118,6 +127,7 @@ export default function McpDisplay() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className={styles.link}
+                                onClick={() => trackEvent(Number(listing.id), "GITHUB_CLICK", role)}
                             >
                                 {listing.githubUrl}
                             </a>

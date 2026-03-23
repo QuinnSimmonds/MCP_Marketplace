@@ -15,8 +15,8 @@ Core Events to Track:
 from sqlmodel import SQLModel, Field
 from datetime import datetime
 from typing import Optional
-from model.roles import Role
-from usage_event_type import UsageEventType
+from models.roles import Role
+from models.usage_event_type import UsageEventType
 
 
 class UsageEvent(SQLModel, table=True):
@@ -29,7 +29,7 @@ class UsageEvent(SQLModel, table=True):
     event_type: UsageEventType = Field(index=True)
     session_id: str = Field(index=True)
     visitor_role: Role = Field(index=True)
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=datetime.utcnow, index=True)
 
 
 
