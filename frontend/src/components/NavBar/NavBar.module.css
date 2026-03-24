@@ -28,6 +28,11 @@
 .brand:hover {
     text-decoration: none;
 }
+.logo {
+    height: 70px;
+    width: auto;
+    display: block;
+}
 .leftGroup {
     display: flex;
     align-items: center;

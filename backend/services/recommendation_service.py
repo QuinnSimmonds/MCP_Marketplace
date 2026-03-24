@@ -68,38 +68,42 @@ def combined_score(query: str, row) -> float:
 
    return lex - (10.0 * row.distance)
 
-def recommend_mcps(session: Session, user_query: str, limit: int=5, max_distance: float = 0.35):
+def recommend_mcps(session: Session, user_query: str, limit: int = 5, max_distance: float = 0.45):
     query_embedding = generate_embedding(user_query)
-
     vector_str = "[" + ",".join(map(str, query_embedding)) + "]"
-
 
     sql = text("""
         SELECT id, name, github_url, business_purpose, category, 
-        maturity_level, description, tags, agencies, 
-        nist_attestation, status, created_at,
-        embedding <=> CAST(:query_embedding AS vector) AS distance
+               maturity_level, description, tags, agencies, 
+               nist_attestation, status, created_at,
+               embedding <=> CAST(:query_embedding AS vector) AS distance
         FROM mcp
         WHERE status = 'approved'
         ORDER BY distance
-        LIMIT 10
+        LIMIT 20
     """)
 
     results = session.execute(
         sql,
-        {
-            "query_embedding": vector_str,
-        }
+        {"query_embedding": vector_str}
     ).fetchall()
 
-    # Filter  results
+    print("\n=== RAW RESULTS ===")
+    for r in results:
+        print(r.name, r.distance)
+
     filtered = [r for r in results if r.distance <= max_distance]
 
-    # Rerank the results using lexical score to ensure best match
+    print("\n=== FILTERED RESULTS ===")
+    for r in filtered:
+        print(r.name, r.distance)
+
+    candidates = filtered if filtered else results[:5]
+
     reranked = sorted(
-        filtered,
+        candidates,
         key=lambda r: combined_score(user_query, r),
         reverse=True
     )
 
-    return filtered[:limit]
+    return reranked[:limit]

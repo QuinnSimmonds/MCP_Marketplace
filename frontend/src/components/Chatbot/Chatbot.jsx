@@ -13,26 +13,33 @@ function Chatbot() {
     const [showChatbot, setShowChatbot] = useState(false);
 
     function formatRecommendationResponse(data) {
-    if (!data.length) {
-        return "I'm sorry. I couldn't find any matching MCPs for that request.";
+        if (!data.length) {
+            return "Sorry, no MCP servers found.";
+        }
+
+        const best = data[0];
+        const others = data.slice(1);
+
+        let response = `**Best match:**\n\n`;
+        response += `**${best.name}**\n\n`;
+
+        if (best.description) {
+            response += `${best.description}\n\n`;
+        }
+
+        response += `**Marketplace page:**\n${best.display_url}\n\n`;
+
+        if (others.length) {
+            response += `-------------------------------\n\n`;
+            response += `**Other possible matches:**\n\n`;
+            others.forEach((item) => {
+                response += `**${item.name}**\n`;
+                response += `${item.display_url}\n\n`;
+            });
+        }
+
+        return response;
     }
-
-    if (data.length === 1) {
-        return `Of course! The best matching MCP server I found is:\n\n${data[0].name}`;
-    }
-
-    if (data.length === 2) {
-        return `Of course! Here are the most relevant MCP servers I found:\n\nBest match: ${data[0].name}\n\nAlternative: ${data[1].name}`;
-    }
-
-    const bestMatch = data[0].name;
-    const others = data
-        .slice(1)
-        .map((item, index) => `${index + 1}. ${item.name}`)
-        .join("\n");
-
-    return `Of course! Here are the most relevant MCP servers I found:\n\nBest match: ${bestMatch}\n\nOther related MCP servers:\n${others}`;
-}
 
     const generateBotResponse = async (history) => {
         const userMessage = history[history.length - 1]?.text;
