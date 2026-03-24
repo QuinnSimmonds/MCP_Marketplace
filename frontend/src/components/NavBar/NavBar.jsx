@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useRole } from "../../context/RoleContext.jsx";
 import { ROLES, ROLE_LABELS, ROLE_COLORS } from "../../constants/roles.js";
 import styles from "./NavBar.module.css";
+import logo from "../../assets/FedMcpMarketplaceLogo.PNG";
 
 function roleButtonStyle(role, buttonRole) {
   const isActive = role === buttonRole;
@@ -21,7 +22,7 @@ export default function Navbar() {
       <div className={styles.inner}>
         <div className={styles.leftGroup}>
           <Link to="/" className={styles.brand}>
-            FED MCP
+            <img src={logo} alt="FED MCP" className={styles.logo} />
           </Link>
           <Link to="/submit" className={styles.uploadLink}>Upload MCP</Link>
         </div>
