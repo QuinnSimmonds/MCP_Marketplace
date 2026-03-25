@@ -1,0 +1,56 @@
+.chartCard {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid #e6e6e6;
+    margin-top: 24px;
+}
+
+.chartHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.chartTitle {
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+}
+
+.rangeSelect {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+    font-size: 13px;
+    color: #111;
+    outline: none;
+    cursor: pointer;
+}
+
+.loading {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    padding: 40px 0;
+}
+
+.empty {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    padding: 40px 0;
+}
+
+.error {
+    text-align: center;
+    padding: 12px;
+    border-radius: 12px;
+    background: #fff1f1;
+    border: 1px solid #f0caca;
+    color: #111;
+    font-size: 14px;
+}
