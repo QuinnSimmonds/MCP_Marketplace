@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { useRole } from "../../context/RoleContext";
 import styles from "./UsageTrendsChart.module.css";
 
 const TIME_RANGES = [
@@ -26,12 +25,34 @@ function formatDate(dateStr, range) {
     return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-export default function UsageTrendsChart({ serverId }) {
-    const { role } = useRole();
-    const [allData, setAllData] = useState([]);
+async function fetchTimeSeries(serverId, eventType, visitorRole) {
+    const res = await fetch(
+        `http://localhost:8000/api/analytics/time-series?server_id=${serverId}&event_type=${eventType}&visitor_role=${visitorRole}`
+    );
+    if (!res.ok) return [];
+    return await res.json();
+}
+
+function mergeTimeSeries(agencyData, reviewerData) {
+    const map = {};
+    for (const d of agencyData) {
+        map[d.event_date] = (map[d.event_date] || 0) + d.event_count;
+    }
+    for (const d of reviewerData) {
+        map[d.event_date] = (map[d.event_date] || 0) + d.event_count;
+    }
+    return Object.entries(map)
+        .map(([event_date, event_count]) => ({ event_date, event_count }))
+        .sort((a, b) => a.event_date.localeCompare(b.event_date));
+}
+
+export default function UsageTrendsChart({ serverId, eventType, title, lineColor, dataLabel }) {
+    const [agencyData, setAgencyData] = useState([]);
+    const [reviewerData, setReviewerData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [range, setRange] = useState(DEFAULT_RANGE);
+    const [roleFilter, setRoleFilter] = useState("all");
 
     useEffect(() => {
         const load = async () => {
@@ -39,14 +60,13 @@ export default function UsageTrendsChart({ serverId }) {
                 setLoading(true);
                 setError("");
 
-                const res = await fetch(
-                    `http://localhost:8000/api/analytics/time-series?server_id=${serverId}&event_type=GITHUB_CLICK&visitor_role=${role}`
-                );
+                const [agency, reviewer] = await Promise.all([
+                    fetchTimeSeries(serverId, eventType, "agency_user"),
+                    fetchTimeSeries(serverId, eventType, "security_reviewer"),
+                ]);
 
-                if (!res.ok) throw new Error(`API error: ${res.status}`);
-
-                const data = await res.json();
-                setAllData(data);
+                setAgencyData(agency);
+                setReviewerData(reviewer);
             } catch (e) {
                 setError(e?.message || "Unable to load analytics.");
             } finally {
@@ -55,24 +75,29 @@ export default function UsageTrendsChart({ serverId }) {
         };
 
         load();
-    }, [serverId, role]);
+    }, [serverId, eventType]);
 
     const selectedRange = TIME_RANGES.find((r) => r.value === range);
 
     const chartData = useMemo(() => {
-        if (!allData.length) return [];
-        const filtered = filterByRange(allData, selectedRange.days);
+        let raw;
+        if (roleFilter === "agency_user") raw = agencyData;
+        else if (roleFilter === "security_reviewer") raw = reviewerData;
+        else raw = mergeTimeSeries(agencyData, reviewerData);
+
+        if (!raw.length) return [];
+        const filtered = filterByRange(raw, selectedRange.days);
         return filtered.map((d) => ({
             date: formatDate(d.event_date, range),
             rawDate: d.event_date,
-            views: d.event_count,
+            count: d.event_count,
         }));
-    }, [allData, range, selectedRange]);
+    }, [agencyData, reviewerData, roleFilter, range, selectedRange]);
 
     return (
         <div className={styles.chartCard}>
             <div className={styles.chartHeader}>
-                <span className={styles.chartTitle}>MCP Github Visited</span>
+                <span className={styles.chartTitle}>{title}</span>
                 <select
                     className={styles.rangeSelect}
                     value={range}
@@ -84,6 +109,27 @@ export default function UsageTrendsChart({ serverId }) {
                         </option>
                     ))}
                 </select>
+            </div>
+
+            <div className={styles.filterRow}>
+                <button
+                    className={`${styles.filterBtn} ${roleFilter === "all" ? styles.filterBtnActive : ""}`}
+                    onClick={() => setRoleFilter("all")}
+                >
+                    All Users
+                </button>
+                <button
+                    className={`${styles.filterBtn} ${roleFilter === "agency_user" ? styles.filterBtnActive : ""}`}
+                    onClick={() => setRoleFilter("agency_user")}
+                >
+                    Agency Users
+                </button>
+                <button
+                    className={`${styles.filterBtn} ${roleFilter === "security_reviewer" ? styles.filterBtnActive : ""}`}
+                    onClick={() => setRoleFilter("security_reviewer")}
+                >
+                    Security Reviewers
+                </button>
             </div>
 
             {loading && (
@@ -123,12 +169,12 @@ export default function UsageTrendsChart({ serverId }) {
                         />
                         <Line
                             type="monotone"
-                            dataKey="views"
-                            stroke="#2563eb"
+                            dataKey="count"
+                            stroke={lineColor}
                             strokeWidth={2}
-                            dot={{ r: 4, fill: "#2563eb" }}
+                            dot={{ r: 4, fill: lineColor }}
                             activeDot={{ r: 6 }}
-                            name="Clicks"
+                            name={dataLabel}
                         />
                     </LineChart>
                 </ResponsiveContainer>

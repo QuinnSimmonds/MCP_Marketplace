@@ -49,7 +49,11 @@ export default function McpDisplay() {
         if (hasTrackedView.current) return;
         hasTrackedView.current = true;
 
-        trackEvent(Number(id), "SERVER_VIEW", role);
+        const key = `viewed_mcp_${id}`;
+        if (!sessionStorage.getItem(key)) {
+            trackEvent(Number(id), "SERVER_VIEW", role);
+            sessionStorage.setItem(key, "1");
+        }
     }, [id, role]);
 
     useEffect(() => {
@@ -161,7 +165,22 @@ export default function McpDisplay() {
 
                 </div>
 
-                <UsageTrendsChart serverId={Number(id)} />
+                <div className={styles.chartRow}>
+                    <UsageTrendsChart
+                        serverId={Number(id)}
+                        eventType="GITHUB_CLICK"
+                        title="GitHub Clicks"
+                        lineColor="#2563eb"
+                        dataLabel="Clicks"
+                    />
+                    <UsageTrendsChart
+                        serverId={Number(id)}
+                        eventType="SERVER_VIEW"
+                        title="Page Views"
+                        lineColor="#15803d"
+                        dataLabel="Views"
+                    />
+                </div>
             </div>
         </div>
     );

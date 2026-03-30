@@ -128,3 +128,10 @@
     gap: 8px;
     flex-wrap: wrap;
 }
+
+.chartRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 24px;
+}
