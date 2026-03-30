@@ -92,7 +92,7 @@ def recommend_mcps(session: Session, user_query: str, limit: int = 5, max_distan
     for r in results:
         print(r.name, r.distance)
 
-    filtered = [r for r in results if r.distance <= max_distance]
+    filtered = [r for r in results if r.distance is not None and r.distance <= max_distance]
 
     print("\n=== FILTERED RESULTS ===")
     for r in filtered:
