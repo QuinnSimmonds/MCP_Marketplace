@@ -17,14 +17,16 @@
 
 .heroTitle {
     font-weight: 900;
-    font-size: 20px;
+    font-size: 36px;
+    text-align: center;
 }
 
 .heroSubtitle {
     margin-top: 8px;
     color: #444;
     font-weight: 400;
-    font-size: 14px;
+    font-size: 18px;
+    text-align: center;
 }
 
 .catalogSection {
