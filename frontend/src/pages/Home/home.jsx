@@ -20,84 +20,107 @@ function Hero({ role }) {
     );
 }
 
-function Catalog({ listings, loading, error }) {
+function PopularSection({ listings, loading }) {
     return (
         <div className={styles.catalogSection}>
             <div className={styles.catalogHeader}>
-                <h2 className={styles.catalogTitle}>MCP Server Catalog</h2>
-                <span className={styles.catalogCount}>
-                    {loading ? "Loading..." : `Showing ${listings.length}`}
-                </span>
+                <h2 className={styles.catalogTitle}>Most Popular MCP Servers</h2>
+                <Link to="/catalog" className={styles.viewAll}>View All →</Link>
             </div>
 
-            {
-                error &&
-                <div
-                    style={{color: "crimson"}}
-                >
-                    {error}
+            {loading && (
+                <div className={styles.loadingText}>Loading popular servers...</div>
+            )}
+
+            {!loading && listings.length === 0 && (
+                <div className={styles.emptyText}>No usage data available yet.</div>
+            )}
+
+            {!loading && listings.length > 0 && (
+                <div className={styles.grid}>
+                    {listings.map((item) => (
+                        <Link
+                            key={item.id}
+                            to={`/mcp/${item.id}`}
+                            style={{ textDecoration: "none", color: "inherit" }}
+                        >
+                            <ListingCard item={item} />
+                        </Link>
+                    ))}
                 </div>
-            }
-
-            <div className={styles.grid}>
-                {listings.map((item) => (
-                    <Link 
-                        key={item.id}
-                        to={`/mcp/${item.id}`}
-                        style={{ textDecoration: "none", color: "inherit" }}
-                    >
-
-                        <ListingCard  item={item} />
-                    </Link>
-                ))}
-            </div>
+            )}
         </div>
     );
+}
+
+const mapApiToListing = (m) => ({
+    id: m.id,
+    name: m.name ?? m.mcp_server_name ?? "Untitled MCP",
+    description: m.description ?? "",
+    status: m.status ?? "Pending",
+    maturity: m.maturity ?? m.maturity_level ?? "MVP",
+    category: m.category ?? "Uncategorized",
+    agencies: Array.isArray(m.agencies)
+        ? m.agencies
+        : typeof m.agencies === "string"
+            ? m.agencies.split(",").map(s => s.trim())
+            : []
+});
+
+async function fetchClickCount(serverId) {
+    try {
+        const res = await fetch(
+            `http://localhost:8000/api/analytics/summary?server_id=${serverId}`
+        );
+        if (!res.ok) return 0;
+        const data = await res.json();
+        return data.github_clicks ?? 0;
+    } catch {
+        return 0;
+    }
 }
 
 export default function Home() {
     const { role } = useRole();
 
-    const [listings, setListings] = useState([]);
+    const [popular, setPopular] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const mapApiToListing = (m) => ({
-        id: m.id,
-        name: m.name ?? m.mcp_server_name ?? "Untitled MCP",
-        description: m.description ?? "",
-        status: m.status ?? "Pending",
-        maturity: m.maturity ?? m.maturity_level ?? "MVP",
-        category: m.category ?? "Uncategorized",
-        agencies: Array.isArray(m.agencies)
-            ? m.agencies
-            : typeof m.agencies === "string"
-                ? m.agencies.split(",").map(s => s.trim())
-                : []
-    });
-
     useEffect(() => {
-      const load = async () => {
-        try {
-          setLoading(true);
-          setError("");
+        const load = async () => {
+            try {
+                setLoading(true);
+                setError("");
 
-          const res = await fetch(`http://localhost:8000/api/mcp-submissions/?role=${role}`);
-          if (!res.ok) throw new Error(`API error: ${res.status}`);
+                const res = await fetch(`http://localhost:8000/api/mcp-submissions/?role=${role}`);
+                if (!res.ok) throw new Error(`API error: ${res.status}`);
 
-          const data = await res.json();
-          setListings(data.map(mapApiToListing));
-        }
+                const data = await res.json();
+                const allListings = data.map(mapApiToListing);
 
-        catch (e) {
-          setError(e?.message || "Failed to load listings.");
-        }
-        finally {
-          setLoading(false);
-        }
-      };
+                // Fetch click counts for each MCP in parallel
+                const withClicks = await Promise.all(
+                    allListings.map(async (listing) => ({
+                        ...listing,
+                        clicks: await fetchClickCount(listing.id),
+                    }))
+                );
 
-      load();
+                // Sort by most clicks, take top 6
+                const sorted = withClicks
+                    .sort((a, b) => b.clicks - a.clicks)
+                    .slice(0, 6);
+
+                setPopular(sorted);
+            } catch (e) {
+                setError(e?.message || "Failed to load listings.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        load();
     }, [role]);
 
     return (
@@ -105,6 +128,12 @@ export default function Home() {
             <div className={styles.container}>
                 <div className={styles.card}>
                     <Hero role={role} />
+
+                    {error && (
+                        <div style={{ color: "crimson", marginTop: 12 }}>{error}</div>
+                    )}
+
+                    <PopularSection listings={popular} loading={loading} />
                     <SearchBar onQuery={() => {}} />
                     <Catalog listings={listings} loading={loading} error={error} />
                 </div>

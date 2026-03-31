@@ -6,6 +6,7 @@ import { ROLES } from "../../constants/roles";
 import Button from "../../components/Button/Button";
 import styles from "./mcp_display.module.css";
 import Chatbot from "../../components/Chatbot/Chatbot.jsx";
+import UsageTrendsChart from "../../components/UsageTrendsChart/UsageTrendsChart.jsx";
 
 function Pill({ children }) {
     return <span className={styles.pill}>{children}</span>;
@@ -48,7 +49,11 @@ export default function McpDisplay() {
         if (hasTrackedView.current) return;
         hasTrackedView.current = true;
 
-        trackEvent(Number(id), "SERVER_VIEW", role);
+        const key = `viewed_mcp_${id}`;
+        if (!sessionStorage.getItem(key)) {
+            trackEvent(Number(id), "SERVER_VIEW", role);
+            sessionStorage.setItem(key, "1");
+        }
     }, [id, role]);
 
     useEffect(() => {
@@ -158,6 +163,23 @@ export default function McpDisplay() {
                     )}
                         <Chatbot/>
 
+                </div>
+
+                <div className={styles.chartRow}>
+                    <UsageTrendsChart
+                        serverId={Number(id)}
+                        eventType="GITHUB_CLICK"
+                        title="GitHub Clicks"
+                        lineColor="#2563eb"
+                        dataLabel="Clicks"
+                    />
+                    <UsageTrendsChart
+                        serverId={Number(id)}
+                        eventType="SERVER_VIEW"
+                        title="Page Views"
+                        lineColor="#15803d"
+                        dataLabel="Views"
+                    />
                 </div>
             </div>
         </div>

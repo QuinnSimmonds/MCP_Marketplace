@@ -53,3 +53,28 @@
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     align-items: stretch;
 }
+
+.viewAll {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.viewAll:hover {
+    text-decoration: underline;
+}
+
+.loadingText {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    padding: 40px 0;
+}
+
+.emptyText {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    padding: 40px 0;
+}

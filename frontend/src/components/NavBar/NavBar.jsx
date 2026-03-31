@@ -24,6 +24,7 @@ export default function Navbar() {
           <Link to="/" className={styles.brand}>
             <img src={logo} alt="FED MCP" className={styles.logo} />
           </Link>
+          <Link to="/catalog" className={styles.uploadLink}>Catalog</Link>
           <Link to="/submit" className={styles.uploadLink}>Upload MCP</Link>
         </div>
 
