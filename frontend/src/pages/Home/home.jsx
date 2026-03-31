@@ -4,6 +4,7 @@ import { useRole } from "../../context/RoleContext";
 import { ROLES } from "../../constants/roles";
 import ListingCard from "../../components/ListingCard/ListingCard";
 import Chatbot from "../../components/Chatbot/Chatbot.jsx";
+import SearchBar from "../../components/SearchBar/SearchBar";
 import styles from "./home.module.css";
 
 function Hero({ role }) {
@@ -104,6 +105,7 @@ export default function Home() {
             <div className={styles.container}>
                 <div className={styles.card}>
                     <Hero role={role} />
+                    <SearchBar onQuery={() => {}} />
                     <Catalog listings={listings} loading={loading} error={error} />
                 </div>
             </div>
