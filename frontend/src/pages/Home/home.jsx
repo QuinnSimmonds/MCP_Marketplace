@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import { useRole } from "../../context/RoleContext";
 import { ROLES } from "../../constants/roles";
@@ -25,7 +25,6 @@ function PopularSection({ listings, loading }) {
         <div className={styles.catalogSection}>
             <div className={styles.catalogHeader}>
                 <h2 className={styles.catalogTitle}>Most Popular MCP Servers</h2>
-                <Link to="/catalog" className={styles.viewAll}>View All →</Link>
             </div>
 
             {loading && (
@@ -67,21 +66,9 @@ const mapApiToListing = (m) => ({
             : []
 });
 
-async function fetchClickCount(serverId) {
-    try {
-        const res = await fetch(
-            `http://localhost:8000/api/analytics/summary?server_id=${serverId}`
-        );
-        if (!res.ok) return 0;
-        const data = await res.json();
-        return data.github_clicks ?? 0;
-    } catch {
-        return 0;
-    }
-}
-
 export default function Home() {
     const { role } = useRole();
+    const navigate = useNavigate();
 
     const [popular, setPopular] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -93,26 +80,11 @@ export default function Home() {
                 setLoading(true);
                 setError("");
 
-                const res = await fetch(`http://localhost:8000/api/mcp-submissions/?role=${role}`);
+                const res = await fetch(`http://localhost:8000/api/mcp-submissions/popular?limit=6&role=${role}`);
                 if (!res.ok) throw new Error(`API error: ${res.status}`);
 
                 const data = await res.json();
-                const allListings = data.map(mapApiToListing);
-
-                // Fetch click counts for each MCP in parallel
-                const withClicks = await Promise.all(
-                    allListings.map(async (listing) => ({
-                        ...listing,
-                        clicks: await fetchClickCount(listing.id),
-                    }))
-                );
-
-                // Sort by most clicks, take top 6
-                const sorted = withClicks
-                    .sort((a, b) => b.clicks - a.clicks)
-                    .slice(0, 6);
-
-                setPopular(sorted);
+                setPopular(data.map(mapApiToListing));
             } catch (e) {
                 setError(e?.message || "Failed to load listings.");
             } finally {
@@ -133,9 +105,8 @@ export default function Home() {
                         <div style={{ color: "crimson", marginTop: 12 }}>{error}</div>
                     )}
 
+                    <SearchBar onQuery={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
                     <PopularSection listings={popular} loading={loading} />
-                    <SearchBar onQuery={() => {}} />
-                    <Catalog listings={listings} loading={loading} error={error} />
                 </div>
             </div>
             <Chatbot />

@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import styles from "./SearchBar.module.css";
 
-export default function SearchBar({ onQuery }) {
-    const [query, setQuery] = useState("");
+export default function SearchBar({ onQuery, initialValue = "" }) {
+    const [query, setQuery] = useState(initialValue);
 
-    const handleChange = (e) => {
-        const value = e.target.value;
-        setQuery(value);
-        onQuery(value); // safe even if it's empty function
+    const submit = () => onQuery(query);
+
+    const handleKeyDown = (e) => {
+        if (e.key === "Enter") submit();
     };
 
     return (
@@ -17,7 +17,8 @@ export default function SearchBar({ onQuery }) {
                 type="text"
                 placeholder="Search by name, agency, or category…"
                 value={query}
-                onChange={handleChange}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={handleKeyDown}
             />
 
             <svg
@@ -26,6 +27,7 @@ export default function SearchBar({ onQuery }) {
                 height="18"
                 viewBox="0 0 16 16"
                 fill="none"
+                onClick={submit}
             >
                 <circle cx="6.5" cy="6.5" r="5" stroke="#9ca3af" strokeWidth="1.5" />
                 <path

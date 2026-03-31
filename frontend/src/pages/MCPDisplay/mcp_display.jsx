@@ -89,7 +89,7 @@ export default function McpDisplay() {
         <div className={styles.page}>
             <div className={styles.container}>
 
-                <Link to="/" className={styles.backLink}>← Back to Catalog</Link>
+                <Link to="/catalog" className={styles.backLink}>← Back to Catalog</Link>
 
                 {/* Header */}
                 <div className={styles.header}>
