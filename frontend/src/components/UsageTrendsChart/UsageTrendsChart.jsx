@@ -116,7 +116,7 @@ export default function UsageTrendsChart({ serverId, eventType, title, lineColor
                     className={`${styles.filterBtn} ${roleFilter === "all" ? styles.filterBtnActive : ""}`}
                     onClick={() => setRoleFilter("all")}
                 >
-                    All Users
+                    All Roles
                 </button>
                 <button
                     className={`${styles.filterBtn} ${roleFilter === "agency_user" ? styles.filterBtnActive : ""}`}
@@ -145,20 +145,23 @@ export default function UsageTrendsChart({ serverId, eventType, title, lineColor
             )}
 
             {!loading && !error && chartData.length > 0 && (
-                <ResponsiveContainer width="100%" height={280}>
-                    <LineChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
+                <ResponsiveContainer width="100%" height={260}>
+                    <LineChart data={chartData} margin={{ top: 15, right: 24, left: 24, bottom: 6 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#e6e6e6" />
                         <XAxis
                             dataKey="date"
                             tick={{ fontSize: 12, fill: "#888" }}
                             tickLine={false}
                             axisLine={{ stroke: "#e6e6e6" }}
+                            tickMargin={10}
                         />
                         <YAxis
                             allowDecimals={false}
+                            width={26}
                             tick={{ fontSize: 12, fill: "#888" }}
                             tickLine={false}
                             axisLine={{ stroke: "#e6e6e6" }}
+                            tickMargin={8}
                         />
                         <Tooltip
                             contentStyle={{

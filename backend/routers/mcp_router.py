@@ -16,10 +16,22 @@ router = APIRouter(prefix="/mcp-submissions", tags=["MCP Submissions"])
 SORTABLE_FIELDS = {
     "name": MCP.name,
     "maturity_level": MCP.maturity_level,
-    "business_purpose": MCP.business_purpose,
+    "category": MCP.category,
     "status": MCP.status,
     "agencies": MCP.agencies,
+    "created_at": MCP.created_at,
 }
+
+def popularity_subquery():
+    return (
+        select(
+            UsageEvent.server_id,
+            func.count(UsageEvent.event_id).label("popularity"),
+        )
+        .where(UsageEvent.event_type==UsageEventType.GITHUB_CLICK)
+        .group_by(UsageEvent.server_id)
+        .subquery()
+    )
 
 @router.post("/", response_model=MCPResponse)
 def submit_mcp(
@@ -32,7 +44,7 @@ def submit_mcp(
 def get_mcps(
     role: Role = Role.AGENCY_USER,
     q: Optional[str] = None,
-    business_purpose: Optional[str] = None,
+    category: Optional[str] = None,
     maturity_level: Optional[str] = None,
     status: Optional[str] = None,
     agency: Optional[str] = None,
@@ -63,8 +75,8 @@ def get_mcps(
             )
         )
 
-    if business_purpose:
-        query = query.where(col(MCP.business_purpose).ilike(f"%{business_purpose}%"))
+    if category:
+        query = query.where(col(MCP.category).ilike(f"%{category}%"))
 
     if maturity_level:
         query = query.where(MCP.maturity_level == maturity_level)
@@ -75,12 +87,25 @@ def get_mcps(
     if tags:
         query = query.where(col(MCP.tags).ilike(f"%{tags}%"))
 
+    if sort_by == "popularity":
+        pop_subquery = popularity_subquery()
+
+        query = (
+            query.outerjoin(pop_subquery, MCP.id == pop_subquery.c.server_id)
+            .add_columns(func.coalesce(pop_subquery.c.popularity, 0).label("popularity"))
+            .order_by(
+                asc("popularity") if sort_order == "desc" else desc("popularity")
+            )
+        )
+
+        results = session.execute(query).all()
+        return [mcp for mcp, _ in results]
+
     if sort_by and sort_by in SORTABLE_FIELDS:
         sort_col = SORTABLE_FIELDS[sort_by]
         query = query.order_by(asc(sort_col) if sort_order == "asc" else desc(sort_col))
 
     return session.exec(query).all()
-
 
 @router.get("/popular", response_model=list[MCPResponse])
 def get_popular_mcps(
@@ -111,6 +136,23 @@ def get_popular_mcps(
     results = session.exec(query).all()
     return [mcp for mcp, _ in results]
 
+@router.get("/recent", response_model=list[MCPResponse])
+def get_recent_mcps(
+    limit: int = 6,
+    role: Role = Role.AGENCY_USER,
+    session: Session = Depends(get_session),
+):
+    query = (
+        select(MCP)
+        .order_by(MCP.created_at.desc())
+        .limit(limit)
+    )
+
+    if role == Role.AGENCY_USER:
+        query = query.where(MCP.status == MCPStatus.approved)
+
+    results = session.exec(query).all()
+    return results
 
 @router.patch("/{mcp_id}/status", response_model=MCPResponse)
 def update_mcp_status(mcp_id: int, status: MCPStatus, session: Session = Depends(get_session)):

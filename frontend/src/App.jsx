@@ -17,6 +17,7 @@ export default function App() {
         <>
             <ScrollToTop />
             <Navbar/>
+            <div className="page-color">
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/submit" element={<SubmitMCP />} />
@@ -25,7 +26,8 @@ export default function App() {
                 <Route path="/security-review/:id" element={<SecurityReview />} />
             </Routes>
             <Chatbot />
-            <Footer text="FED MCP"/>
+            </div>
+            <Footer text="FED MCP Marketplace"/>
         </>    
     );
 }

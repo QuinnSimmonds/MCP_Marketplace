@@ -22,11 +22,14 @@ function mapApiToListing(m) {
         category:        m.category        ?? "Uncategorized",
         businessPurpose: m.businessPurpose ?? m.business_purpose ?? "",
         githubUrl:       m.githubUrl       ?? m.github_url       ?? "",
+        createdAt:       m.createdAt       ?? m.created_at       ?? "",
+
         tags: Array.isArray(m.tags)
             ? m.tags
             : typeof m.tags === "string" && m.tags.trim()
                 ? m.tags.split(",").map((s) => s.trim())
                 : [],
+
         agencies: Array.isArray(m.agencies)
             ? m.agencies
             : typeof m.agencies === "string" && m.agencies.trim()
@@ -103,6 +106,16 @@ export default function McpDisplay() {
                             )}
                         </div>
                         <p className={styles.description}>{listing.description}</p>
+                        <div className={styles.metaRow}>
+                            <span className={styles.metaLabel}>Date Added:</span>
+                            <span className={styles.metaValue}>
+                                {new Date(listing.createdAt).toLocaleDateString("en-US", {
+                                    year: "numeric",
+                                    month: "short",
+                                    day: "numeric",
+                                })}
+                            </span>
+                        </div>
                     </div>
                     <div className={styles.pills}>
                         <Pill>{isApproved ? "✓ Approved" : listing.status}</Pill>
@@ -161,7 +174,6 @@ export default function McpDisplay() {
                             </div>
                         </div>
                     )}
-                        <Chatbot/>
 
                 </div>
 
@@ -169,14 +181,14 @@ export default function McpDisplay() {
                     <UsageTrendsChart
                         serverId={Number(id)}
                         eventType="GITHUB_CLICK"
-                        title="GitHub Clicks"
+                        title="GitHub Repository Visits"
                         lineColor="#2563eb"
                         dataLabel="Clicks"
                     />
                     <UsageTrendsChart
                         serverId={Number(id)}
                         eventType="SERVER_VIEW"
-                        title="Page Views"
+                        title="Server Page Visits"
                         lineColor="#15803d"
                         dataLabel="Views"
                     />

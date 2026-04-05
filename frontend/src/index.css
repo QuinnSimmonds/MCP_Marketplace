@@ -71,13 +71,13 @@ button:focus-visible {
   }
 }
 
-.footer {
-    color: #555;
-    background-color: white;
-    font-size: 18px;
-    padding: 0 30px;
-    opacity: 0.8;
-
+.footer-content {
+    height: 50px;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 14px;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
 }
 
 .material-symbols-rounded {

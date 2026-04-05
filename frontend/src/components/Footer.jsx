@@ -2,7 +2,7 @@
 function Footer({text}) {
     return(
         <footer className="footer">
-             <div className="footer-logo">
+             <div className="footer-content">
                 <p>
                     &copy; {new Date().getFullYear()} {text}
                 </p>

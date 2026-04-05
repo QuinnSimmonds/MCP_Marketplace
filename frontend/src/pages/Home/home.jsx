@@ -25,10 +25,54 @@ function PopularSection({ listings, loading }) {
         <div className={styles.catalogSection}>
             <div className={styles.catalogHeader}>
                 <h2 className={styles.catalogTitle}>Most Popular MCP Servers</h2>
+                <Link
+                    to="/catalog?sort_by=popularity&sort_order=asc"
+                    className={styles.viewAllLink}
+                >
+                    View All
+                </Link>
             </div>
 
             {loading && (
                 <div className={styles.loadingText}>Loading popular servers...</div>
+            )}
+
+            {!loading && listings.length === 0 && (
+                <div className={styles.emptyText}>No usage data available yet.</div>
+            )}
+
+            {!loading && listings.length > 0 && (
+                <div className={styles.grid}>
+                    {listings.map((item) => (
+                        <Link
+                            key={item.id}
+                            to={`/mcp/${item.id}`}
+                            style={{ textDecoration: "none", color: "inherit" }}
+                        >
+                            <ListingCard item={item} />
+                        </Link>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function RecentSection({ listings, loading }) {
+    return (
+        <div className={styles.catalogSection}>
+            <div className={styles.catalogHeader}>
+                <h2 className={styles.catalogTitle}>Recently Added MCP Servers</h2>
+                <Link
+                    to="/catalog?sort_by=created_at&sort_order=desc"
+                    className={styles.viewAllLink}
+                >
+                    View All
+                </Link>
+            </div>
+
+            {loading && (
+                <div className={styles.loadingText}>Loading most recently added servers...</div>
             )}
 
             {!loading && listings.length === 0 && (
@@ -71,24 +115,34 @@ export default function Home() {
     const navigate = useNavigate();
 
     const [popular, setPopular] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [recent, setRecent] = useState([]);
+    const [loadingPopular, setLoadingPopular] = useState(true);
+    const [loadingRecent, setLoadingRecent] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
         const load = async () => {
             try {
-                setLoading(true);
+                setLoadingPopular(true);
+                setLoadingRecent(true);
                 setError("");
 
-                const res = await fetch(`http://localhost:8000/api/mcp-submissions/popular?limit=6&role=${role}`);
-                if (!res.ok) throw new Error(`API error: ${res.status}`);
+                const popularRes = await fetch(`http://localhost:8000/api/mcp-submissions/popular?limit=6&role=${role}`);
+                const recentRes = await fetch(`http://localhost:8000/api/mcp-submissions/recent?limit=6&role=${role}`);
+                if (!popularRes.ok) throw new Error(`API error: ${popularRes.status}`);
+                if (!recentRes.ok) throw new Error(`API error: ${recentRes.status}`);
 
-                const data = await res.json();
-                setPopular(data.map(mapApiToListing));
+                const popularData = await popularRes.json();
+                const recentData = await recentRes.json();
+
+                setPopular(popularData.map(mapApiToListing));
+                setRecent(recentData.map(mapApiToListing));
+
             } catch (e) {
                 setError(e?.message || "Failed to load listings.");
             } finally {
-                setLoading(false);
+                setLoadingPopular(false);
+                setLoadingRecent(false);
             }
         };
 
@@ -106,9 +160,18 @@ export default function Home() {
                     )}
 
                     <SearchBar onQuery={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
-                    <PopularSection listings={popular} loading={loading} />
                 </div>
+
+                <div className={styles.card}>
+                    <PopularSection listings={popular} loading={loadingPopular} />
+                </div>
+
+                <div className={styles.card}>
+                    <RecentSection listings={recent} loading={loadingRecent} />
+                </div>
+
             </div>
+            <Chatbot />
         </div>
     );
 }

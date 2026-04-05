@@ -5,7 +5,7 @@ export default function ListingCard({ item }) {
     return (
         <div className={styles.card}>
             <div className={styles.header}>
-                <div>
+                <div className={styles.content}>
                     <div className={styles.name}>{item.name}</div>
                     <div className={styles.description}>{item.description}</div>
                 </div>

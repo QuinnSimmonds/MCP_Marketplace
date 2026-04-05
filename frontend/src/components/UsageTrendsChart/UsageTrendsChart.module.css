@@ -1,15 +1,19 @@
 .chartCard {
     background: white;
     border-radius: 14px;
-    padding: 24px;
+    padding: 28px; /* more breathing room */
     border: 1px solid #e6e6e6;
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px; /* consistent spacing between sections */
 }
 
 .chartHeader {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 4px; /* reduce awkward gap */
 }
 
 .chartTitle {
@@ -21,7 +25,7 @@
 }
 
 .rangeSelect {
-    padding: 6px 10px;
+    padding: 7px 12px;
     border-radius: 8px;
     border: 1px solid #d0d0d0;
     font-size: 13px;
@@ -32,12 +36,13 @@
 
 .filterRow {
     display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
+    justify-content: center; /* centers the pills */
+    gap: 10px;
+    margin-bottom: 6px;
 }
 
 .filterBtn {
-    padding: 5px 12px;
+    padding: 6px 14px;
     border-radius: 999px;
     border: 1px solid #d0d0d0;
     background: transparent;
@@ -48,6 +53,10 @@
     transition: all 0.15s ease;
 }
 
+.filterBtn:hover {
+    border-color: #999;
+}
+
 .filterBtnActive {
     background: #111;
     color: #fff;
@@ -55,13 +64,7 @@
     font-weight: 700;
 }
 
-.loading {
-    text-align: center;
-    color: #888;
-    font-size: 14px;
-    padding: 40px 0;
-}
-
+.loading,
 .empty {
     text-align: center;
     color: #888;
@@ -71,7 +74,7 @@
 
 .error {
     text-align: center;
-    padding: 12px;
+    padding: 14px;
     border-radius: 12px;
     background: #fff1f1;
     border: 1px solid #f0caca;
