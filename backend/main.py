@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from db.database import create_db_and_tables
 from routers.mcp_router import router as mcp_router
 from fastapi.middleware.cors import CORSMiddleware
-from routers.recommendation_router import router as recommend_router
+from routers.chat_router import router as recommend_router
 from routers.security_review_router import router as security_review_router
 from routers.analytics_router import router as analytics_router
 

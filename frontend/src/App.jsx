@@ -7,8 +7,8 @@ import Home from "./pages/Home/home.jsx";
 import McpDisplay from "./pages/MCPDisplay/mcp_display.jsx";
 import SecurityReview from "./pages/SecurityReview/security_review.jsx";
 import Catalog from "./pages/Catalog/catalog.jsx";
+import Chatbot from "./components/Chatbot/Chatbot.jsx"
 import Footer from "./components/Footer.jsx";
-
 
 
 
@@ -24,6 +24,7 @@ export default function App() {
                 <Route path="/catalog" element={<Catalog />} />
                 <Route path="/security-review/:id" element={<SecurityReview />} />
             </Routes>
+            <Chatbot />
             <Footer text="FED MCP"/>
         </>    
     );

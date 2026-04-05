@@ -109,7 +109,6 @@ export default function Home() {
                     <PopularSection listings={popular} loading={loading} />
                 </div>
             </div>
-            <Chatbot />
         </div>
     );
 }

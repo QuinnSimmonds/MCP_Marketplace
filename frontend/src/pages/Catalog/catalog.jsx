@@ -5,6 +5,7 @@ import { ROLES } from "../../constants/roles";
 import ListingCard from "../../components/ListingCard/ListingCard";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import styles from "./catalog.module.css";
+import Chatbot from "../../components/Chatbot/Chatbot.jsx";
 
 const BUSINESS_PURPOSES = [
     "Work Automation",
