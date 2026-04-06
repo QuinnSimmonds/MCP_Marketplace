@@ -40,6 +40,17 @@
     gap: 16px;
 }
 
+.metaRow {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.metaLabel {
+    font-weight: 600;
+    margin-right: 6px;
+}
+
 .name {
     font-size: 24px;
     font-weight: 900;

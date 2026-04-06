@@ -11,35 +11,7 @@ function Chatbot() {
     const [isMinimized, setIsMinimized] = useState(false);
     const [chatHistory, setChatHistory] = useState([]);
     const [showChatbot, setShowChatbot] = useState(false);
-
-    function formatRecommendationResponse(data) {
-        if (!data.length) {
-            return "Sorry, no MCP servers found.";
-        }
-
-        const best = data[0];
-        const others = data.slice(1);
-
-        let response = `**Best match:**\n\n`;
-        response += `**${best.name}**\n\n`;
-
-        if (best.description) {
-            response += `${best.description}\n\n`;
-        }
-
-        response += `**Marketplace page:**\n${best.display_url}\n\n`;
-
-        if (others.length) {
-            response += `-------------------------------\n\n`;
-            response += `**Other possible matches:**\n\n`;
-            others.forEach((item) => {
-                response += `**${item.name}**\n`;
-                response += `${item.display_url}\n\n`;
-            });
-        }
-
-        return response;
-    }
+    const [sessionId] = useState(() => crypto.randomUUID());
 
     const generateBotResponse = async (history) => {
         const userMessage = history[history.length - 1]?.text;
@@ -48,15 +20,21 @@ function Chatbot() {
 
         try {
             const response = await fetch(
-                `http://localhost:8000/api/recommend?query=${encodeURIComponent(userMessage)}`
-            );
+                `http://localhost:8000/api/chat`, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        message: userMessage,
+                        session_id: sessionId
+                    })
+                })
 
             if (!response.ok) {
                 throw new Error("Failed to fetch recommendations");
             }
 
             const data = await response.json();
-            const botText = formatRecommendationResponse(data);
+            const botText = data.response;
 
             setChatHistory((prev) => {
                 const updated = [...prev];

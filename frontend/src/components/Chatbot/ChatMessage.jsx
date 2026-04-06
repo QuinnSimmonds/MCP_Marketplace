@@ -1,47 +1,37 @@
 import ChatbotIcon from "./ChatbotIcon.jsx";
 import styles from "./Chatbot.module.css";
 
-function renderMessage(text){
+function renderMessage(text) {
+    const safeText = typeof text === "string" ? text : String(text ?? "");
 
     const urlRegex = /(https?:\/\/[^\s]+)/g;
     const boldRegex = /\*\*(.*?)\*\*/g;
 
-    return text.split("\n").map((line,i)=>{
-
-        if(line.trim()===""){
-            return <div key={i} style={{height:"10px"}} />;
+    return safeText.split("\n").map((line, i) => {
+        if (line.trim() === "") {
+            return <div key={i} style={{ height: "10px" }} />;
         }
 
-        // Handle bold text
         const boldParts = line.split(boldRegex);
 
         return (
-            <div key={i} style={{marginBottom:"6px"}}>
-
-                {boldParts.map((part,j)=>{
-
-                    // every odd index is bold
-                    if(j % 2 === 1){
-                        return (
-                            <strong key={j}>
-                                {part}
-                            </strong>
-                        );
+            <div key={i} style={{ marginBottom: "6px" }}>
+                {boldParts.map((part, j) => {
+                    if (j % 2 === 1) {
+                        return <strong key={j}>{part}</strong>;
                     }
 
-                    // process URLs inside non-bold text
-                    return part.split(urlRegex).map((sub,k)=>{
-
-                        if(sub.match(urlRegex)){
-                            return(
+                    return part.split(urlRegex).map((sub, k) => {
+                        if (urlRegex.test(sub)) {
+                            return (
                                 <a
                                     key={`${j}-${k}`}
                                     href={sub}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     style={{
-                                        fontWeight:500,
-                                        textDecoration:"underline"
+                                        fontWeight: 500,
+                                        textDecoration: "underline"
                                     }}
                                 >
                                     {sub}
@@ -50,16 +40,11 @@ function renderMessage(text){
                         }
 
                         return <span key={`${j}-${k}`}>{sub}</span>;
-
                     });
-
                 })}
-
             </div>
         );
-
     });
-
 }
 
 const ChatMessage = ({chat}) => {

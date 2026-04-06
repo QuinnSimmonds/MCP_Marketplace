@@ -13,6 +13,8 @@
     border-radius: 14px;
     padding: 18px;
     background: white;
+    margin-bottom: 24px;
+    border: 1px solid #e5e7eb;
 }
 
 .heroTitle {
@@ -30,13 +32,17 @@
 }
 
 .catalogSection {
-    margin-top: 18px;
+    margin-top: 5px;
 }
 
 .catalogHeader {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e5e7eb;
+    width: 98%;
 }
 
 .catalogTitle {
@@ -49,21 +55,21 @@
 }
 
 .grid {
-    margin-top: 12px;
     display: grid;
-    gap: 12px;
+    gap: 18px;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    align-items: stretch;
+    align-items: start;
+    grid-auto-rows: 1fr;
 }
 
-.viewAll {
-    color: #2563eb;
+.viewAllLink {
     font-size: 14px;
     font-weight: 600;
+    color: #2563eb;
     text-decoration: none;
 }
 
-.viewAll:hover {
+.viewAllLink:hover {
     text-decoration: underline;
 }
 

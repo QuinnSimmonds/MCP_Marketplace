@@ -6,13 +6,24 @@ import ListingCard from "../../components/ListingCard/ListingCard";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import styles from "./catalog.module.css";
 
-const BUSINESS_PURPOSES = [
-    "Work Automation",
-    "Streamline Workflow",
-    "Auditing / Security Reporting",
-    "Financial Planning",
-    "Decision Support",
-    "Compliance Monitoring",
+const CATEGORIES = [
+    "Records Management / FOIA",
+    "Case Management",
+    "Workflow Automation",
+    "Document Processing / OCR",
+    "Knowledge Retrieval / Search",
+    "Data Integration / ETL",
+    "Data management",
+    "Analytics / Reporting",
+    "Monitoring / Alerting",
+    "Security / Compliance",
+    "Identity / Access Support",
+    "Customer Support / Public Interaction",
+    "Internal Operations Support",
+    "Research / Decision Support",
+    "Geospatial / Mapping",
+    "Scientific / Engineering Support",
+    "Other",
 ];
 
 const MATURITY_LEVELS = ["Prototype", "Pilot", "Production"];
@@ -34,9 +45,11 @@ const STATUS_OPTIONS = [
 ];
 
 const SORT_FIELDS = [
+    { value: "popularity", label: "Most Popular" },
+    { value: "created_at", label: "Date Added" },
     { value: "name", label: "Name" },
     { value: "maturity_level", label: "Maturity Level" },
-    { value: "business_purpose", label: "Business Purpose" },
+    { value: "category", label: "Category" },
     { value: "status", label: "Status" },
     { value: "agencies", label: "Agency" },
 ];
@@ -53,6 +66,7 @@ const mapApiToListing = (m) => ({
         : typeof m.agencies === "string"
             ? m.agencies.split(",").map((s) => s.trim())
             : [],
+    created_at: m.created_at,
 });
 
 function FilterSection({ title, children }) {
@@ -78,13 +92,17 @@ export default function Catalog() {
 
     const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
     const [filters, setFilters] = useState({
-        business_purpose: "",
+        category: "",
         maturity_level: "",
         status: "",
         agency: "",
         tags: "",
     });
-    const [sort, setSort] = useState({ sort_by: "", sort_order: "asc" });
+
+    const [sort, setSort] = useState({
+        sort_by: searchParams.get("sort_by") ?? "",
+        sort_order: searchParams.get("sort_order") ?? "asc",
+    });
 
     useEffect(() => {
         const load = async () => {
@@ -94,7 +112,7 @@ export default function Catalog() {
 
                 const params = new URLSearchParams({ role });
                 if (query) params.set("q", query);
-                if (filters.business_purpose) params.set("business_purpose", filters.business_purpose);
+                if (filters.category) params.set("category", filters.category);
                 if (filters.maturity_level) params.set("maturity_level", filters.maturity_level);
                 if (filters.status) params.set("status", filters.status);
                 if (filters.agency) params.set("agency", filters.agency);
@@ -131,15 +149,17 @@ export default function Catalog() {
     return (
         <div className={styles.page}>
             <div className={styles.container}>
-                <div className={styles.pageTitle}>MCP Server Catalog</div>
-                <div className={styles.pageSubtitle}>
-                    {role === ROLES.AGENCY_USER
-                        ? "Showing approved MCP servers available for federal reuse."
-                        : "Showing all MCP servers including pending and rejected submissions."}
-                </div>
+                <div className={styles.card}>
+                    <div className={styles.pageTitle}>MCP Server Catalog</div>
+                    <div className={styles.pageSubtitle}>
+                        {role === ROLES.AGENCY_USER
+                            ? "Showing approved MCP servers available for federal reuse."
+                            : "Showing all MCP servers including pending and rejected submissions."}
+                    </div>
 
-                <div className={styles.searchArea}>
-                    <SearchBar onQuery={setQuery} initialValue={query} />
+                    <div className={styles.searchArea}>
+                        <SearchBar onQuery={setQuery} initialValue={query} />
+                    </div>
                 </div>
 
                 <div className={styles.layout}>
@@ -150,21 +170,21 @@ export default function Catalog() {
                             {activeFilterCount > 0 && (
                                 <button
                                     className={styles.clearFilters}
-                                    onClick={() => setFilters({ business_purpose: "", maturity_level: "", status: "", agency: "", tags: "" })}
+                                    onClick={() => setFilters({ category: "", maturity_level: "", status: "", agency: "", tags: "" })}
                                 >
                                     Clear all ({activeFilterCount})
                                 </button>
                             )}
                         </div>
 
-                        <FilterSection title="Business Purpose">
+                        <FilterSection title="Category">
                             <select
                                 className={styles.sidebarSelect}
-                                value={filters.business_purpose}
-                                onChange={(e) => handleFilterChange("business_purpose", e.target.value)}
+                                value={filters.category}
+                                onChange={(e) => handleFilterChange("category", e.target.value)}
                             >
                                 <option value="">All</option>
-                                {BUSINESS_PURPOSES.map((p) => (
+                                {CATEGORIES.map((p) => (
                                     <option key={p} value={p}>{p}</option>
                                 ))}
                             </select>
@@ -236,7 +256,15 @@ export default function Catalog() {
                                 <select
                                     className={styles.sortSelect}
                                     value={sort.sort_by}
-                                    onChange={(e) => setSort((s) => ({ ...s, sort_by: e.target.value }))}
+                                    onChange={(e) =>
+                                        setSort({
+                                            sort_by: e.target.value,
+                                            sort_order:
+                                                e.target.value === "popularity" || e.target.value === "created_at"
+                                                    ? "asc"
+                                                    : "desc",
+                                        })
+                                    }
                                 >
                                     <option value="">Default</option>
                                     {SORT_FIELDS.map((f) => (
@@ -253,6 +281,7 @@ export default function Catalog() {
                             </div>
                         </div>
 
+                        <div className={styles.card}>
                         {loading && <div className={styles.loading}>Loading MCP servers...</div>}
                         {error && <div className={styles.error}>{error}</div>}
                         {!loading && !error && listings.length === 0 && (
@@ -271,6 +300,7 @@ export default function Catalog() {
                                 ))}
                             </div>
                         )}
+                        </div>
                     </div>
                 </div>
             </div>

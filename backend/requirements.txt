@@ -3,7 +3,11 @@ uvicorn==0.40.0
 python-dotenv==1.0.1
 sqlmodel==0.0.34
 psycopg2-binary==2.9.11
+sqlalchemy
+httpx
 
 ollama
 pgvector
-psycopg2-binary
+opentelemetry-sdk==1.39.1
+opentelemetry-exporter-otlp-proto-grpc==1.39.1
+strands-agents[ollama]

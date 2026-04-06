@@ -7,8 +7,8 @@ import Home from "./pages/Home/home.jsx";
 import McpDisplay from "./pages/MCPDisplay/mcp_display.jsx";
 import SecurityReview from "./pages/SecurityReview/security_review.jsx";
 import Catalog from "./pages/Catalog/catalog.jsx";
+import Chatbot from "./components/Chatbot/Chatbot.jsx"
 import Footer from "./components/Footer.jsx";
-
 
 
 
@@ -17,6 +17,7 @@ export default function App() {
         <>
             <ScrollToTop />
             <Navbar/>
+            <div className="page-color">
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/submit" element={<SubmitMCP />} />
@@ -24,7 +25,9 @@ export default function App() {
                 <Route path="/catalog" element={<Catalog />} />
                 <Route path="/security-review/:id" element={<SecurityReview />} />
             </Routes>
-            <Footer text="FED MCP"/>
+            <Chatbot />
+            </div>
+            <Footer text="FED MCP Marketplace"/>
         </>    
     );
 }

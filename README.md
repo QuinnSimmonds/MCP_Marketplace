@@ -86,7 +86,16 @@ pip install -r requirements.txt
 
 ### Running the Backend
 
-From the backend/:
+From the backend:
+
+Pull strand models into machine (only need to do this once)
+```bash
+cd backend
+source mcp_venv/bin/activate
+pip install -r requirements.txt
+ollama pull llama3.1
+ollama pull nomic-embed-text
+```
 
 ```bash
 cd backend
