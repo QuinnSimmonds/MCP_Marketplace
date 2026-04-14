@@ -32,7 +32,7 @@ const NIST_QUESTIONS = [
 ];
 
 export default function SecurityReview() {
-    const { id } = useParams();
+    const {id} = useParams();
     const navigate = useNavigate();
 
     const [mcpName, setMcpName] = useState("");
@@ -51,8 +51,8 @@ export default function SecurityReview() {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
 
-    const nistValues = { nistQ1, nistQ2, nistQ3, nistQ4, nistQ5 };
-    const nistSetters = { nistQ1: setNistQ1, nistQ2: setNistQ2, nistQ3: setNistQ3, nistQ4: setNistQ4, nistQ5: setNistQ5 };
+    const nistValues = {nistQ1, nistQ2, nistQ3, nistQ4, nistQ5};
+    const nistSetters = {nistQ1: setNistQ1, nistQ2: setNistQ2, nistQ3: setNistQ3, nistQ4: setNistQ4, nistQ5: setNistQ5};
 
     useEffect(() => {
         const load = async () => {
@@ -95,7 +95,7 @@ export default function SecurityReview() {
         try {
             const reviewRes = await fetch("http://localhost:8000/api/security-reviews/", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({
                     mcp_id: parseInt(id),
                     reviewer_name: reviewerName,
@@ -114,7 +114,7 @@ export default function SecurityReview() {
 
             const statusRes = await fetch(
                 `http://localhost:8000/api/mcp-submissions/${id}/status?status=${decision}`,
-                { method: "PATCH" }
+                {method: "PATCH"}
             );
             if (!statusRes.ok) throw new Error(`Failed to update status: ${statusRes.status}`);
 
@@ -126,92 +126,126 @@ export default function SecurityReview() {
         }
     };
 
-    if (loadingMcp) return <div className={styles.page}><div className={styles.container}>Loading...</div></div>;
+    if (loadingMcp) {
+        return (
+            <div className={styles.page}>
+                <div className={styles.container}>Loading...</div>
+            </div>
+        );
+    }
 
     return (
         <div className={styles.page}>
+            <div className={styles.heroCard}>
+                <div className={styles.heroInner}>
+
+                    <h1 className={styles.heroTitle}>
+                        Security <span className={styles.heroAccent}>Review</span>
+                    </h1>
+
+                    <p className={styles.heroSubtitle}>
+                        Evaluate MCP submissions for risk, governance, and approval readiness.
+                    </p>
+                </div>
+            </div>
+
             <div className={styles.container}>
-                <div className={styles.header}>
-                    <h1 className={styles.title}>Security Review</h1>
-                    {mcpName && <p className={styles.mcpName}>Reviewing: <strong>{mcpName}</strong></p>}
-                </div>
-
-                {error && <div className={styles.alertError}>{error}</div>}
-
-                <div className={styles.section}>
-                    <div className={styles.field}>
-                        <label className={styles.label}>Reviewer Name <span className={styles.required}>*</span></label>
-                        <input
-                            className={styles.input}
-                            type="text"
-                            value={reviewerName}
-                            onChange={(e) => setReviewerName(e.target.value)}
-                            placeholder="Full name"
-                        />
+                <div className={styles.card}>
+                    <div className={styles.header}>
+                        <h2 className={styles.title}>Security Review Form</h2>
+                        {mcpName && (
+                            <p className={styles.mcpName}>
+                                Reviewing: <strong>{mcpName}</strong>
+                            </p>
+                        )}
                     </div>
 
-                    <div className={styles.field}>
-                        <label className={styles.label}>Reviewer Agency <span className={styles.required}>*</span></label>
-                        <input
-                            className={styles.input}
-                            type="text"
-                            value={reviewerAgency}
-                            onChange={(e) => setReviewerAgency(e.target.value)}
-                            placeholder="Agency name"
-                        />
-                    </div>
-                </div>
+                    {error && <div className={styles.alertError}>{error}</div>}
 
-                <div className={styles.nistSection}>
-                    <h2 className={styles.sectionTitle}>NIST AI RMF Assessment</h2>
-                    {NIST_QUESTIONS.map((q) => (
-                        <div className={styles.field} key={q.key}>
+                    <div className={styles.section}>
+                        <div className={styles.field}>
                             <label className={styles.label}>
-                                <span className={styles.nistCategory}>{q.category}</span> — {q.label} <span className={styles.required}>*</span>
+                                Reviewer Name <span className={styles.required}>*</span>
+                            </label>
+                            <input
+                                className={styles.input}
+                                type="text"
+                                value={reviewerName}
+                                onChange={(e) => setReviewerName(e.target.value)}
+                                placeholder="Full name"
+                            />
+                        </div>
+
+                        <div className={styles.field}>
+                            <label className={styles.label}>
+                                Reviewer Agency <span className={styles.required}>*</span>
+                            </label>
+                            <input
+                                className={styles.input}
+                                type="text"
+                                value={reviewerAgency}
+                                onChange={(e) => setReviewerAgency(e.target.value)}
+                                placeholder="Agency name"
+                            />
+                        </div>
+                    </div>
+
+                    <div className={styles.nistSection}>
+                        <h2 className={styles.sectionTitle}>NIST AI RMF Assessment</h2>
+                        {NIST_QUESTIONS.map((q) => (
+                            <div className={styles.field} key={q.key}>
+                                <label className={styles.label}>
+                                    <span className={styles.nistCategory}>{q.category}</span> — {q.label}
+                                    <span className={styles.required}>*</span>
+                                </label>
+                                <textarea
+                                    className={styles.textarea}
+                                    rows={4}
+                                    value={nistValues[q.key]}
+                                    onChange={(e) => nistSetters[q.key](e.target.value)}
+                                />
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className={styles.section}>
+                        <div className={styles.field}>
+                            <label className={styles.label}>
+                                Additional Comments <span className={styles.optional}>(optional)</span>
+                            </label>
+                            <textarea
+                                className={styles.textarea}
+                                rows={3}
+                                value={additionalComments}
+                                onChange={(e) => setAdditionalComments(e.target.value)}
+                            />
+                        </div>
+
+                        <div className={styles.field}>
+                            <label className={styles.label}>
+                                Reason for Decision <span className={styles.required}>*</span>
                             </label>
                             <textarea
                                 className={styles.textarea}
                                 rows={4}
-                                value={nistValues[q.key]}
-                                onChange={(e) => nistSetters[q.key](e.target.value)}
+                                value={reasonForDecision}
+                                onChange={(e) => setReasonForDecision(e.target.value)}
+                                placeholder="Explain the rationale for your approval or rejection"
                             />
                         </div>
-                    ))}
-                </div>
-
-                <div className={styles.section}>
-                    <div className={styles.field}>
-                        <label className={styles.label}>Additional Comments <span className={styles.optional}>(optional)</span></label>
-                        <textarea
-                            className={styles.textarea}
-                            rows={3}
-                            value={additionalComments}
-                            onChange={(e) => setAdditionalComments(e.target.value)}
-                        />
                     </div>
 
-                    <div className={styles.field}>
-                        <label className={styles.label}>Reason for Decision <span className={styles.required}>*</span></label>
-                        <textarea
-                            className={styles.textarea}
-                            rows={4}
-                            value={reasonForDecision}
-                            onChange={(e) => setReasonForDecision(e.target.value)}
-                            placeholder="Explain the rationale for your approval or rejection"
-                        />
+                    <div className={styles.buttonRow}>
+                        <Button variant="secondary" onClick={() => navigate(-1)} disabled={submitting}>
+                            Cancel
+                        </Button>
+                        <Button variant="danger" onClick={() => handleSubmit("rejected")} disabled={submitting}>
+                            {submitting ? "Submitting..." : "Reject"}
+                        </Button>
+                        <Button variant="success" onClick={() => handleSubmit("approved")} disabled={submitting}>
+                            {submitting ? "Submitting..." : "Approve"}
+                        </Button>
                     </div>
-                </div>
-
-                <div className={styles.buttonRow}>
-                    <Button variant="secondary" onClick={() => navigate(-1)} disabled={submitting}>
-                        Cancel
-                    </Button>
-                    <Button variant="danger" onClick={() => handleSubmit("rejected")} disabled={submitting}>
-                        {submitting ? "Submitting..." : "Reject"}
-                    </Button>
-                    <Button variant="success" onClick={() => handleSubmit("approved")} disabled={submitting}>
-                        {submitting ? "Submitting..." : "Approve"}
-                    </Button>
                 </div>
             </div>
         </div>

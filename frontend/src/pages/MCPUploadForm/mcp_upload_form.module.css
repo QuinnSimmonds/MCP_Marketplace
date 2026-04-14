@@ -1,39 +1,166 @@
 .page {
-  max-width: 960px;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.container {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 36px 24px 60px;
+  padding: 32px 24px 48px;
 }
 
-.header {
-  margin-bottom: 24px;
+/* ── Hero card (matches home) ── */
+.heroCard {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px),
+    linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, var(--navy-light) 100%);
+  background-size: 28px 28px, 100% 100%;
+  width: 100%;
 }
 
-.title {
-  margin: 0;
-  font-size: 30px;
+.heroInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 24px 56px;
+  text-align: center;
+}
+
+.heroCard::before {
+  content: "";
+  position: absolute;
+  top: -80px;
+  right: -80px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(0, 163, 196, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.heroCard::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--teal), var(--blue), var(--teal));
+  background-size: 200% 100%;
+}
+
+.heroEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 163, 196, 0.18);
+  border: 1px solid rgba(0, 163, 196, 0.35);
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+
+.heroEyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.heroTitle {
   font-weight: 900;
-  color: var(--navy);
-  letter-spacing: -0.3px;
+  font-size: 44px;
+  line-height: 1.1;
+  color: #fff;
+  letter-spacing: -0.5px;
+  margin: 0;
+  text-align: center;
 }
 
-.subtitle {
-  margin-top: 8px;
+.heroAccent {
+  color: var(--teal);
+}
+
+.heroSubtitle {
+  margin-top: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 400;
+  font-size: 17px;
+  text-align: center;
   line-height: 1.5;
-  color: var(--text-muted);
-  font-size: 15px;
 }
 
+/* ── Standard card (matches home) ── */
+.card {
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  background: var(--card-bg);
+  margin-bottom: 24px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Section header (matches home catalog) ── */
+.catalogSection {
+  margin-top: 4px;
+}
+
+.catalogHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 14px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--border-light);
+}
+
+.catalogTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -0.2px;
+}
+
+/* ── Upload form specific ── */
 .nistNote {
-  margin-top: 12px;
-  padding: 14px 16px;
+  margin-bottom: 18px;
+  padding: 16px 18px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--blue-light);
   font-size: 14px;
   color: var(--navy-mid);
+  line-height: 1.6;
+}
+
+.nistNote a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nistNote a:hover {
+  text-decoration: underline;
 }
 
 .alert {
+  margin-bottom: 16px;
   padding: 12px 16px;
   border-radius: var(--radius-md);
   color: var(--text);
@@ -63,7 +190,8 @@
   gap: 16px;
 }
 
-.input {
+.input,
+select.input {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 14px;
@@ -75,15 +203,17 @@
   color: var(--text);
   background: var(--card-bg);
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  appearance: none;
 }
 
-.input:focus {
+.input:focus,
+select.input:focus {
   border-color: var(--blue);
   box-shadow: 0 0 0 3px rgba(22, 104, 220, 0.12);
 }
 
 .inputError {
-  border-color: var(--red);
+  border-color: var(--red) !important;
 }
 
 .textarea {
@@ -105,6 +235,12 @@
 .textarea:focus {
   border-color: var(--blue);
   box-shadow: 0 0 0 3px rgba(22, 104, 220, 0.12);
+}
+
+.columnGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .chipGroup {
@@ -134,11 +270,13 @@
   font-size: 14px;
   line-height: 1;
   color: var(--text-muted);
+  padding: 0;
   transition: color 0.15s ease;
 }
 
 .chipRemove:hover {
   color: var(--red);
+  background: transparent;
 }
 
 .suggestionsContainer {
@@ -151,10 +289,10 @@
 .suggestions {
   position: absolute;
   top: 100%;
-  margin-top: 4px;
-  z-index: 10;
   left: 0;
   right: 0;
+  margin-top: 4px;
+  z-index: 20;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--card-bg);
@@ -222,7 +360,9 @@
 .submitRow {
   display: flex;
   justify-content: center;
+  gap: 12px;
   margin-top: 12px;
+  flex-wrap: wrap;
 }
 
 .fieldError {
@@ -238,8 +378,42 @@
   font-weight: 500;
 }
 
-.columnGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+@media (max-width: 768px) {
+  .container {
+    padding: 24px 16px 40px;
+  }
+
+  .heroInner {
+    padding: 52px 16px 44px;
+  }
+
+  .heroTitle {
+    font-size: 32px;
+  }
+
+  .heroSubtitle {
+    font-size: 15px;
+  }
+
+  .card {
+    padding: 22px;
+  }
+
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+
+  .catalogHeader {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+  }
+
+  .catalogTitle {
+    font-size: 18px;
+  }
+
+  .submitRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
