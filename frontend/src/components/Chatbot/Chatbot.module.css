@@ -10,15 +10,22 @@
     bottom: 30px;
     right: 35px;
     border: none;
-    height: 50px;
-    width: 50px;
+    height: 52px;
+    width: 52px;
     display: flex;
     cursor: pointer;
     border-radius: 50%;
-    background: #9ca3af;
+    background: var(--navy-mid);
     align-items: center;
     justify-content: center;
     z-index: 10001;
+    box-shadow: 0 4px 16px rgba(13, 31, 60, 0.35);
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.buttonToggler:hover {
+    background: var(--navy-light);
+    box-shadow: 0 6px 20px rgba(13, 31, 60, 0.45);
 }
 
 .buttonToggler span {
@@ -79,6 +86,8 @@
 .minimized .logoText {
     font-size: 1.05rem;
     margin: 0;
+    color: #FFFFFF;
+
 }
 
 .minimized .HeaderButton {
@@ -117,7 +126,8 @@
     padding: 15px 22px;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient( #c7d2e5, #9ca3af );
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    color: #FFFFFF;
 }
 
 .chatHeader .HeaderInfo {
@@ -136,6 +146,7 @@
     width: 40px;
     height: 40px;
     opacity: 0.85;
+    filter: brightness(0) invert(1);
 }
 
 .messageIcon {
@@ -161,6 +172,8 @@
     margin: 0;
 
     transition: 0.2s ease;
+
+    color: #FFFFFF;
 }
 
 .chatHeader button:hover {
@@ -204,7 +217,8 @@
 }
 
 .userMessage p {
-    background: #c7d2e5;
+    background: var(--blue-light);
+    color: var(--navy);
     border-radius: 13px 13px 3px 13px;
 }
 

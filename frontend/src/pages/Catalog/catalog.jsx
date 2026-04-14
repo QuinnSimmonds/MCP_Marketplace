@@ -158,7 +158,7 @@ export default function Catalog() {
                     </div>
 
                     <div className={styles.searchArea}>
-                        <SearchBar onQuery={setQuery} initialValue={query} />
+                        <SearchBar onQuery={setQuery} initialValue={query} light />
                     </div>
                 </div>
 

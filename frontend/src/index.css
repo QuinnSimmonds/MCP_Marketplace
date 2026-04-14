@@ -1,12 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap');
+
 :root {
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  /* Color palette */
+  --navy:        #0d1f3c;
+  --navy-mid:    #1a3a6e;
+  --navy-light:  #2a5298;
+  --blue:        #1668dc;
+  --blue-hover:  #1254b5;
+  --blue-light:  #e8f0fe;
+  --teal:        #00a3c4;
+  --teal-light:  #e0f7fa;
+  --bg:          #eef2f8;
+  --card-bg:     #ffffff;
+  --border:      #d1dbe8;
+  --border-light:#e8edf4;
+  --text:        #0d1f3c;
+  --text-mid:    #374151;
+  --text-muted:  #6b7280;
+  --green:       #16a34a;
+  --green-light: #dcfce7;
+  --amber:       #d97706;
+  --amber-light: #fef3c7;
+  --red:         #dc2626;
+  --red-light:   #fee2e2;
+
+  /* Spacing / radii / shadows */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --shadow-sm:   0 1px 3px rgba(13, 31, 60, 0.08);
+  --shadow-md:   0 4px 12px rgba(13, 31, 60, 0.12);
+  --shadow-lg:   0 8px 24px rgba(13, 31, 60, 0.16);
+
+  /* Typography */
+  font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-
   color-scheme: light;
-  color: #111;
-  background-color: #fff;
-
+  color: var(--text);
+  background-color: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,16 +54,17 @@ html, body, #root {
 
 body {
   min-width: 320px;
-    display: block;
+  display: block;
+  background-color: var(--bg);
 }
 
 a {
-    color: inherit;
-    text-decoration: none;
+  color: inherit;
+  text-decoration: none;
 }
 
 a:hover {
-    text-decoration: underline;
+  text-decoration: none;
 }
 
 h1 {
@@ -40,56 +73,53 @@ h1 {
 }
 
 button {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  background-color: #1a1a1a;
   cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  transition: all 0.18s ease;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+button:focus,
+button:focus-visible {
+  outline: 3px solid rgba(22, 104, 220, 0.4);
+  outline-offset: 2px;
+}
+
+/* Footer */
+footer.footer {
+  background: var(--navy);
+  margin-top: 0;
 }
 
 .footer-content {
-    height: 50px;
-    margin: 0 auto;
-    text-align: center;
-    font-size: 14px;
-    color: #6b7280;
-    border: 1px solid #e5e7eb;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 18px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+  border: none;
 }
 
+.footer-content p {
+  margin: 0;
+}
+
+/* Material icons */
 .material-symbols-rounded {
-    font-family: 'Material Symbols Rounded', serif;
-    font-weight: normal;
-    font-style: normal;
-    font-size: 24px;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    display: inline-block;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
+  font-family: 'Material Symbols Rounded', serif;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
 }

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import styles from "./SearchBar.module.css";
 
-export default function SearchBar({ onQuery, initialValue = "" }) {
+export default function SearchBar({ onQuery, initialValue = "", light = false }) {
     const [query, setQuery] = useState(initialValue);
 
     const submit = () => onQuery(query);
@@ -11,7 +11,7 @@ export default function SearchBar({ onQuery, initialValue = "" }) {
     };
 
     return (
-        <div className={styles.searchWrap}>
+        <div className={light ? styles.searchWrapLight : styles.searchWrap}>
             <input
                 className={styles.searchInput}
                 type="text"
@@ -23,16 +23,16 @@ export default function SearchBar({ onQuery, initialValue = "" }) {
 
             <svg
                 className={styles.searchIcon}
-                width="18"
-                height="18"
+                width="20"
+                height="20"
                 viewBox="0 0 16 16"
                 fill="none"
                 onClick={submit}
             >
-                <circle cx="6.5" cy="6.5" r="5" stroke="#9ca3af" strokeWidth="1.5" />
+                <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.5" />
                 <path
                     d="M10.5 10.5L14 14"
-                    stroke="#9ca3af"
+                    stroke="currentColor"
                     strokeWidth="1.5"
                     strokeLinecap="round"
                 />

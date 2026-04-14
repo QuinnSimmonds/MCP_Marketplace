@@ -7,16 +7,80 @@ import Chatbot from "../../components/Chatbot/Chatbot.jsx";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import styles from "./home.module.css";
 
+const FAQ_ITEMS = [
+    {
+        question: "What is MCP (Model Context Protocol)?",
+        answer: "MCP is an open standard developed by Anthropic that defines how AI models communicate with external tools, data sources, and services. It provides a universal interface so any AI client can interact with any MCP-compatible server."
+    },
+    {
+        question: "How does MCP work?",
+        answer: "MCP uses a client-server architecture. An MCP client (e.g., an AI assistant) connects to an MCP server that exposes capabilities — such as querying a database or calling an API — through a standardized protocol over JSON-RPC."
+    },
+    {
+        question: "What can MCP servers do?",
+        answer: "MCP servers can expose tools (executable functions), resources (data like files or database records), and prompts (reusable templates). This lets AI models read live data, trigger actions, and integrate with virtually any system."
+    },
+    {
+        question: "Who uses MCP?",
+        answer: "MCP is used by AI developers, federal agencies, and enterprises that want to extend AI assistants with real-world capabilities. This marketplace specifically serves federal agencies looking to discover and share MCP servers for government use cases."
+    },
+    {
+        question: "How do I install an MCP server?",
+        answer: "Each server's detail page includes setup instructions and links to its GitHub repository. Generally, you configure your MCP client (e.g., Claude Desktop) to point to the server's endpoint or run it locally using the provided installation steps."
+    },
+    {
+        question: "Is MCP secure?",
+        answer: "Security depends on the implementation. Agencies should evaluate MCP servers against the NIST Risk Information Framework (RIF) guidelines, ensuring proper access controls, input validation, and audit logging are in place before deploying in a federal environment."
+    },
+    {
+        question: "What's the difference between MCP and regular APIs?",
+        answer: "Traditional APIs require custom integration code per service. MCP provides a single, standardized protocol so any compliant AI client can connect to any MCP server without bespoke adapters — similar to how USB-C standardizes device connectivity."
+    },
+    {
+        question: "Can I build my own MCP server?",
+        answer: "Yes. MCP is an open protocol with official SDKs for Python, TypeScript, and other languages. Agencies can build and submit custom MCP servers to this marketplace for federal reuse."
+    }
+];
+
+function FAQItem({ question, answer }) {
+    const [open, setOpen] = useState(false);
+    return (
+        <div className={styles.faqItem}>
+            <button className={styles.faqQuestion} onClick={() => setOpen((o) => !o)}>
+                <span>{question}</span>
+                <span className={styles.faqChevron}>{open ? "▲" : "▼"}</span>
+            </button>
+            {open && <p className={styles.faqAnswer}>{answer}</p>}
+        </div>
+    );
+}
+
+function FAQSection() {
+    return (
+        <div className={styles.faqSection}>
+            <div className={styles.catalogHeader}>
+                <h2 className={styles.catalogTitle}>Frequently Asked Questions</h2>
+            </div>
+            {FAQ_ITEMS.map((item) => (
+                <FAQItem key={item.question} question={item.question} answer={item.answer} />
+            ))}
+        </div>
+    );
+}
+
 function Hero({ role }) {
     return (
-        <div className={styles.heroTitle}>
-            <div>Federal MCP Server Marketplace</div>
+        <>
+            <div className={styles.heroEyebrow}>Federal Government Resource</div>
+            <div className={styles.heroTitle}>
+                Federal <span className={styles.heroAccent}>MCP</span> Server Marketplace
+            </div>
             <div className={styles.heroSubtitle}>
                 {role === ROLES.AGENCY_USER
-                    ? "Browse and submit MCP servers for federal reuse."
-                    : "Review submitted MCP servers for security compliance."}
+                    ? "Discover, evaluate, and submit Model Context Protocol servers for federal reuse."
+                    : "Review and certify submitted MCP servers for security compliance."}
             </div>
-        </div>
+        </>
     );
 }
 
@@ -151,17 +215,19 @@ export default function Home() {
 
     return (
         <div className={styles.page}>
-            <div className={styles.container}>
-                <div className={styles.card}>
+            <div className={styles.heroCard}>
+                <div className={styles.heroInner}>
                     <Hero role={role} />
 
                     {error && (
-                        <div style={{ color: "crimson", marginTop: 12 }}>{error}</div>
+                        <div style={{ color: "#f87171", marginTop: 12, textAlign: "center" }}>{error}</div>
                     )}
 
                     <SearchBar onQuery={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
                 </div>
+            </div>
 
+            <div className={styles.container}>
                 <div className={styles.card}>
                     <PopularSection listings={popular} loading={loadingPopular} />
                 </div>
@@ -170,8 +236,10 @@ export default function Home() {
                     <RecentSection listings={recent} loading={loadingRecent} />
                 </div>
 
+                <div className={styles.card}>
+                    <FAQSection />
+                </div>
             </div>
-            <Chatbot />
         </div>
     );
 }
