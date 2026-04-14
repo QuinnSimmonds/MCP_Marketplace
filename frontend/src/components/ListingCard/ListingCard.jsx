@@ -13,7 +13,7 @@ const agencyMap = {
     "Department of the Interior (DOI)": "DOI",
     "Department of Justice (DOJ)": "DOJ",
     "Department of Labor (DOL)": "DOL",
-    "Department of State (STATE)": "STATE",
+    "Department of State (DOS)": "DOS",
     "Department of Transportation (DOT)": "DOT",
     "Department of the Treasury (Treasury)": "TREAS",
     "Department of Veterans Affairs (VA)": "VA",
