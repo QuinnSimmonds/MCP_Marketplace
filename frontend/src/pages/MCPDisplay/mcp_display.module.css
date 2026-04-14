@@ -93,6 +93,49 @@
   background: var(--bg);
 }
 
+.checkmark {
+  color: var(--green);
+  font-size: 22px;
+  margin-left: 8px;
+  font-weight: 700;
+}
+
+.approvedPill {
+  background: var(--green-light);
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.rejectedPill {
+  background: var(--red-light);
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.pendingPill {
+  background: var(--amber-light);
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.productionPill {
+  background: var(--blue-light);
+  color: var(--blue);
+  border-color: var(--blue);
+}
+
+.pilotPill {
+  background: var(--amber-light);
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.prototypePill {
+  background: #f3e8ff;
+  color: #9333ea;
+  border-color: #9333ea;
+}
+
 .section {
   background: var(--card-bg);
   border-radius: var(--radius-lg);
