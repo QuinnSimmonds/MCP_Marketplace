@@ -8,8 +8,28 @@ import styles from "./mcp_display.module.css";
 import Chatbot from "../../components/Chatbot/Chatbot.jsx";
 import UsageTrendsChart from "../../components/UsageTrendsChart/UsageTrendsChart.jsx";
 
-function Pill({ children }) {
-    return <span className={styles.pill}>{children}</span>;
+function Pill({ children, className }) {
+    return <span className={`${styles.pill} ${className || ""}`}>{children}</span>;
+}
+
+function formatStatus(status) {
+    return status.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function statusClass(status) {
+    const s = status.toLowerCase();
+    if (s === "approved") return styles.approvedPill;
+    if (s === "rejected") return styles.rejectedPill;
+    if (s === "pending_review") return styles.pendingPill;
+    return "";
+}
+
+function maturityClass(maturity) {
+    const m = maturity?.toLowerCase();
+    if (m === "production") return styles.productionPill;
+    if (m === "pilot") return styles.pilotPill;
+    if (m === "prototype") return styles.prototypePill;
+    return "";
 }
 
 function mapApiToListing(m) {
@@ -98,7 +118,10 @@ export default function McpDisplay() {
                 <div className={styles.header}>
                     <div>
                         <div className={styles.titleRow}>
-                            <h1 className={styles.name}>{listing.name}</h1>
+                            <h1 className={styles.name}>
+                                {listing.name}
+                                {isApproved && <span className={styles.checkmark}>✓</span>}
+                            </h1>
                             {role === ROLES.SECURITY_REVIEWER && (
                                 <Button variant="danger" onClick={() => navigate(`/security-review/${id}`)}>
                                     Review
@@ -118,8 +141,10 @@ export default function McpDisplay() {
                         </div>
                     </div>
                     <div className={styles.pills}>
-                        <Pill>{isApproved ? "✓ approved" : listing.status}</Pill>
-                        <Pill>{listing.maturity}</Pill>
+                        <Pill className={statusClass(listing.status)}>
+                            {isApproved ? "Approved" : formatStatus(listing.status)}
+                        </Pill>
+                        <Pill className={maturityClass(listing.maturity)}>{listing.maturity}</Pill>
                     </div>
                 </div>
 
@@ -128,7 +153,7 @@ export default function McpDisplay() {
 
                     <div className={styles.field}>
                         <span className={styles.label}>Category</span>
-                        <Pill>{listing.category}</Pill>
+                        <div><Pill>{listing.category}</Pill></div>
                     </div>
 
                     {listing.businessPurpose && (

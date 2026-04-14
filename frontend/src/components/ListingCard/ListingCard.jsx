@@ -30,31 +30,61 @@ const agencyMap = {
     "Nuclear Regulatory Commission (NRC)": "NRC"
 };
 
+function formatStatus(status) {
+    return status.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function statusClass(status) {
+    const s = status.toLowerCase();
+    if (s === "approved") return styles.approvedPill;
+    if (s === "rejected") return styles.rejectedPill;
+    if (s === "pending_review") return styles.pendingPill;
+    return "";
+}
+
+function maturityClass(maturity) {
+    const m = maturity?.toLowerCase();
+    if (m === "production") return styles.productionPill;
+    if (m === "pilot") return styles.pilotPill;
+    if (m === "prototype") return styles.prototypePill;
+    return "";
+}
 
 export default function ListingCard({ item }) {
+    const isApproved = item.status.toLowerCase() === "approved";
 
     return (
         <div className={styles.card}>
             <div className={styles.header}>
                 <div className={styles.content}>
-                    <div className={styles.name}>{item.name}</div>
+                    <div className={styles.name}>
+                        {item.name}
+                        {isApproved && <span className={styles.checkmark}>✓</span>}
+                    </div>
                     <div className={styles.description}>{item.description}</div>
                 </div>
                 <div className={styles.pills}>
-                    <Pill>{item.status.toLowerCase()==="approved" ? "✓ approved" : item.status.toLowerCase()==="pending_review" ? "pending" : item.status}</Pill>
-                    <Pill>{item.maturity}</Pill>
+                    <Pill className={statusClass(item.status)}>
+                        {isApproved ? "Approved" : formatStatus(item.status)}
+                    </Pill>
+                    <Pill className={maturityClass(item.maturity)}>{item.maturity}</Pill>
                 </div>
             </div>
-            <div className={styles.tags}>
-                <Pill>{item.category}</Pill>
-                <Pill
-                    className={styles.agenciesPill}
-                >
-                    Agencies: {item.agencies
-                    .map(a => agencyMap[a] || a)
-                    .join(", ")
-                    }
-                </Pill>
+            {(item.tags ?? []).length > 0 && (
+                <div className={styles.tagsRow}>
+                    <span className={styles.rowLabel}>Tags:</span>
+                    {item.tags.map((tag) => (
+                        <Pill key={tag} className={styles.tagPill}>{tag}</Pill>
+                    ))}
+                </div>
+            )}
+            <div className={styles.agenciesRow}>
+                <span className={styles.rowLabel}>Agencies:</span>
+                {item.agencies.map((agency) => (
+                    <Pill key={agency} className={styles.tagPill}>
+                        {agencyMap[agency] || agency}
+                    </Pill>
+                ))}
             </div>
         </div>
     );

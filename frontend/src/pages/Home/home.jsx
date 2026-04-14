@@ -167,6 +167,9 @@ const mapApiToListing = (m) => ({
     status: m.status ?? "Pending",
     maturity: m.maturity ?? m.maturity_level ?? "MVP",
     category: m.category ?? "Uncategorized",
+    tags: typeof m.tags === "string" && m.tags.trim()
+        ? m.tags.split(",").map(s => s.trim())
+        : Array.isArray(m.tags) ? m.tags : [],
     agencies: Array.isArray(m.agencies)
         ? m.agencies
         : typeof m.agencies === "string"
