@@ -10,7 +10,7 @@ export default function ListingCard({ item }) {
                     <div className={styles.description}>{item.description}</div>
                 </div>
                 <div className={styles.pills}>
-                    <Pill>{item.status.toLowerCase()==="approved" ? "✓" : item.status}</Pill>
+                    <Pill>{item.status.toLowerCase()==="approved" ? "✓ approved" : item.status.toLowerCase()==="pending_review" ? "pending" : item.status}</Pill>
                     <Pill>{item.maturity}</Pill>
                 </div>
             </div>

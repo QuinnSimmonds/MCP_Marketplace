@@ -118,7 +118,7 @@ export default function McpDisplay() {
                         </div>
                     </div>
                     <div className={styles.pills}>
-                        <Pill>{isApproved ? "✓ Approved" : listing.status}</Pill>
+                        <Pill>{isApproved ? "✓ approved" : listing.status}</Pill>
                         <Pill>{listing.maturity}</Pill>
                     </div>
                 </div>

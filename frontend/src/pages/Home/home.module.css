@@ -1,88 +1,232 @@
 .page {
-    min-height: 100vh;
-    background: #fafafa;
+  min-height: 100vh;
+  background: var(--bg);
 }
 
 .container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 24px 18px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
 }
 
-.card {
-    border-radius: 14px;
-    padding: 18px;
-    background: white;
-    margin-bottom: 24px;
-    border: 1px solid #e5e7eb;
+/* ── Hero card (full-width) ── */
+.heroCard {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    radial-gradient(rgba(255,255,255,0.12) 1.5px, transparent 1.5px),
+    linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, var(--navy-light) 100%);
+  background-size: 28px 28px, 100% 100%;
+  width: 100%;
+}
+
+/* Inner container for hero content */
+.heroInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 24px 56px;
+  text-align: center;
+}
+
+/* Subtle glow accent in top-right */
+.heroCard::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -80px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(0, 163, 196, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Bottom teal accent bar */
+.heroCard::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--teal), var(--blue), var(--teal));
+  background-size: 200% 100%;
+}
+
+.heroEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 163, 196, 0.18);
+  border: 1px solid rgba(0, 163, 196, 0.35);
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+
+.heroEyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 .heroTitle {
-    font-weight: 900;
-    font-size: 36px;
-    text-align: center;
+  font-weight: 900;
+  font-size: 44px;
+  line-height: 1.1;
+  color: #fff;
+  letter-spacing: -0.5px;
+  margin: 0;
+  text-align: center;
+}
+
+.heroAccent {
+  color: var(--teal);
 }
 
 .heroSubtitle {
-    margin-top: 8px;
-    color: #444;
-    font-weight: 400;
-    font-size: 18px;
-    text-align: center;
+  margin-top: 14px;
+  color: rgba(255, 255, 255, 0.70);
+  font-weight: 400;
+  font-size: 17px;
+  text-align: center;
+  line-height: 1.5;
 }
 
+/* ── Standard card ── */
+.card {
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  background: var(--card-bg);
+  margin-bottom: 24px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Catalog sections ── */
 .catalogSection {
-    margin-top: 5px;
+  margin-top: 4px;
 }
 
 .catalogHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding-bottom: 14px;
-    margin-bottom: 22px;
-    border-bottom: 1px solid #e5e7eb;
-    width: 98%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 14px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--border-light);
 }
 
 .catalogTitle {
-    margin: 0;
-}
-
-.catalogCount {
-    color: #555;
-    font-size: 13px;
-}
-
-.grid {
-    display: grid;
-    gap: 18px;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    align-items: start;
-    grid-auto-rows: 1fr;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -0.2px;
 }
 
 .viewAllLink {
-    font-size: 14px;
-    font-weight: 600;
-    color: #2563eb;
-    text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+  padding: 4px 12px;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  transition: all 0.15s ease;
 }
 
 .viewAllLink:hover {
-    text-decoration: underline;
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
 }
 
+/* ── Grid ── */
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: start;
+  grid-auto-rows: 1fr;
+}
+
+/* ── States ── */
 .loadingText {
-    text-align: center;
-    color: #888;
-    font-size: 14px;
-    padding: 40px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 48px 0;
 }
 
 .emptyText {
-    text-align: center;
-    color: #888;
-    font-size: 14px;
-    padding: 40px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 48px 0;
+}
+
+/* ── FAQ ── */
+.faqSection {
+  margin-top: 4px;
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.faqItem:last-child {
+  border-bottom: none;
+}
+
+.faqQuestion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 16px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+  text-align: left;
+  gap: 12px;
+  transition: color 0.15s ease;
+}
+
+.faqQuestion:hover {
+  color: var(--blue);
+  background: none;
+}
+
+.faqChevron {
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.faqAnswer {
+  margin: 0;
+  padding: 0 4px 16px;
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.65;
+  border-left: 3px solid var(--teal);
+  padding-left: 16px;
+  margin-left: 4px;
 }
