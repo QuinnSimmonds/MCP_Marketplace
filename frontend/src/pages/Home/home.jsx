@@ -194,7 +194,9 @@ export default function Home() {
                 setLoadingRecent(true);
                 setError("");
 
-                const popularRes = await fetch(`http://localhost:8000/api/mcp-submissions/popular?limit=6&role=${role}`);
+                const popularRes = await fetch(
+                    `http://localhost:8000/api/mcp-submissions/?sort_by=popularity&sort_order=desc&role=${role}`
+                );
                 const recentRes = await fetch(`http://localhost:8000/api/mcp-submissions/recent?limit=6&role=${role}`);
                 if (!popularRes.ok) throw new Error(`API error: ${popularRes.status}`);
                 if (!recentRes.ok) throw new Error(`API error: ${recentRes.status}`);
@@ -202,7 +204,7 @@ export default function Home() {
                 const popularData = await popularRes.json();
                 const recentData = await recentRes.json();
 
-                setPopular(popularData.map(mapApiToListing));
+                setPopular(popularData.slice(0, 6).map(mapApiToListing));
                 setRecent(recentData.map(mapApiToListing));
 
             } catch (e) {
