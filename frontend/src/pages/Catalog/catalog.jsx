@@ -8,6 +8,40 @@ import styles from "./catalog.module.css";
 
 const MATURITY_LEVELS = ["Prototype", "Pilot", "Production"];
 
+const normalizeKey = (value) => (value ?? "").trim().toLowerCase();
+
+const AGENCY_ABBREVIATIONS = {
+    [normalizeKey("Department of Agriculture")]: "USDA",
+    [normalizeKey("Department of Commerce")]: "DOC",
+    [normalizeKey("Department of Defense")]: "DOD",
+    [normalizeKey("Department of Education")]: "ED",
+    [normalizeKey("Department of Energy")]: "DOE",
+    [normalizeKey("Department of Health and Human Services")]: "HHS",
+    [normalizeKey("Department of Homeland Security")]: "DHS",
+    [normalizeKey("Department of Housing and Urban Development")]: "HUD",
+    [normalizeKey("Department of the Interior")]: "DOI",
+    [normalizeKey("Department of Justice")]: "DOJ",
+    [normalizeKey("Department of Labor")]: "DOL",
+    [normalizeKey("Department of State")]: "DOS",
+    [normalizeKey("Department of Transportation")]: "DOT",
+    [normalizeKey("Department of the Treasury")]: "TREAS",
+    [normalizeKey("Department of Veterans Affairs")]: "VA",
+    [normalizeKey("Environmental Protection Agency")]: "EPA",
+    [normalizeKey("Federal Communications Commission")]: "FCC",
+    [normalizeKey("General Services Administration")]: "GSA",
+    [normalizeKey("National Aeronautics and Space Administration")]: "NASA",
+    [normalizeKey("National Science Foundation")]: "NSF",
+    [normalizeKey("Nuclear Regulatory Commission")]: "NRC",
+    [normalizeKey("Office of Personnel Management")]: "OPM",
+    [normalizeKey("Small Business Administration")]: "SBA",
+    [normalizeKey("Social Security Administration")]: "SSA",
+    [normalizeKey("U.S. Agency of International Development")]: "USAID",
+    [normalizeKey("United States Agency for International Development")]: "USAID",
+    [normalizeKey("STATE")]: "DOS",
+    [normalizeKey("TREAS")]: "TREAS",
+    [normalizeKey("Treasury")]: "TREAS",
+};
+
 const TAGS = [
     "Analytics",
     "Automation",
@@ -30,7 +64,64 @@ const SORT_FIELDS = [
     { value: "agencies", label: "Agency" },
 ];
 
-const normalizeKey = (value) => (value ?? "").trim().toLowerCase();
+const normalizeAgencyValue = (value) => {
+    const raw = String(value ?? "").trim();
+
+    if (!raw) return "";
+
+    const mappedValue = AGENCY_ABBREVIATIONS[normalizeKey(raw)];
+    if (mappedValue) return mappedValue;
+
+    const abbreviationMatch = raw.match(/\(([^)]+)\)\s*$/);
+    if (abbreviationMatch) {
+        const abbreviation = abbreviationMatch[1].trim();
+        const mappedAbbreviation =
+            AGENCY_ABBREVIATIONS[normalizeKey(abbreviation)];
+
+        if (mappedAbbreviation) return mappedAbbreviation;
+        if (/^[A-Za-z.]{2,10}$/.test(abbreviation)) {
+            return abbreviation.replace(/\./g, "").toUpperCase();
+        }
+    }
+
+    if (/^[A-Za-z.]{2,10}$/.test(raw)) {
+        return raw.replace(/\./g, "").toUpperCase();
+    }
+
+    return raw;
+};
+
+const buildAgencyOptions = (items) => {
+    const counts = new Map();
+
+    items.forEach((item) => {
+        const seenAgencies = new Set();
+
+        (item.agencies ?? []).forEach((agency) => {
+            const normalizedAgency = normalizeAgencyValue(agency);
+
+            if (!normalizedAgency || seenAgencies.has(normalizedAgency)) return;
+
+            seenAgencies.add(normalizedAgency);
+            counts.set(
+                normalizedAgency,
+                (counts.get(normalizedAgency) ?? 0) + 1
+            );
+        });
+    });
+
+    return Array.from(counts.entries())
+        .map(([value, count]) => ({ value, count }))
+        .sort((a, b) => a.value.localeCompare(b.value));
+};
+
+const matchesSelectedAgency = (item, selectedAgency) => {
+    if (!selectedAgency) return true;
+
+    return (item.agencies ?? []).some(
+        (agency) => normalizeAgencyValue(agency) === selectedAgency
+    );
+};
 
 const normalizeStatusValue = (value) => {
     if (!value) return "";
@@ -141,12 +232,14 @@ export default function Catalog() {
         tags: [],
     });
 
-    const buildParams = useCallback(
+    const buildServerParams = useCallback(
         (overrides = {}) => {
             const params = new URLSearchParams({ role });
-
             const mergedFilters = {
-                ...filters,
+                category: filters.category,
+                maturity_level: filters.maturity_level,
+                status: filters.status,
+                tags: filters.tags,
                 ...overrides,
             };
 
@@ -154,12 +247,11 @@ export default function Catalog() {
             if (mergedFilters.category) params.set("category", mergedFilters.category);
             if (mergedFilters.maturity_level) params.set("maturity_level", mergedFilters.maturity_level);
             if (mergedFilters.status) params.set("status", mergedFilters.status);
-            if (mergedFilters.agency) params.set("agency", mergedFilters.agency);
             if (mergedFilters.tags) params.set("tags", mergedFilters.tags);
 
             return params;
         },
-        [role, query, filters]
+        [role, query, filters.category, filters.maturity_level, filters.status, filters.tags]
     );
 
     useEffect(() => {
@@ -168,7 +260,7 @@ export default function Catalog() {
                 setLoading(true);
                 setError("");
 
-                const params = buildParams();
+                const params = buildServerParams();
 
                 if (sort.sort_by) {
                     params.set("sort_by", sort.sort_by);
@@ -191,35 +283,30 @@ export default function Catalog() {
         };
 
         load();
-    }, [buildParams, sort]);
+    }, [buildServerParams, sort]);
 
     useEffect(() => {
         const loadFilterOptions = async () => {
             try {
-                const [categoryRes, maturityRes, statusRes, agencyRes, tagsRes] =
+                const [categoryRes, maturityRes, statusRes, tagsRes] =
                     await Promise.all([
                         fetch(
-                            `http://localhost:8000/api/mcp-submissions/filter-options?${buildParams({
+                            `http://localhost:8000/api/mcp-submissions/filter-options?${buildServerParams({
                                 category: "",
                             }).toString()}`
                         ),
                         fetch(
-                            `http://localhost:8000/api/mcp-submissions/filter-options?${buildParams({
+                            `http://localhost:8000/api/mcp-submissions/filter-options?${buildServerParams({
                                 maturity_level: "",
                             }).toString()}`
                         ),
                         fetch(
-                            `http://localhost:8000/api/mcp-submissions/filter-options?${buildParams({
+                            `http://localhost:8000/api/mcp-submissions/filter-options?${buildServerParams({
                                 status: "",
                             }).toString()}`
                         ),
                         fetch(
-                            `http://localhost:8000/api/mcp-submissions/filter-options?${buildParams({
-                                agency: "",
-                            }).toString()}`
-                        ),
-                        fetch(
-                            `http://localhost:8000/api/mcp-submissions/filter-options?${buildParams({
+                            `http://localhost:8000/api/mcp-submissions/filter-options?${buildServerParams({
                                 tags: "",
                             }).toString()}`
                         ),
@@ -229,7 +316,6 @@ export default function Catalog() {
                     !categoryRes.ok ||
                     !maturityRes.ok ||
                     !statusRes.ok ||
-                    !agencyRes.ok ||
                     !tagsRes.ok
                 ) {
                     throw new Error("Failed to load filter options.");
@@ -239,13 +325,11 @@ export default function Catalog() {
                     categoryData,
                     maturityData,
                     statusData,
-                    agencyData,
                     tagsData,
                 ] = await Promise.all([
                     categoryRes.json(),
                     maturityRes.json(),
                     statusRes.json(),
-                    agencyRes.json(),
                     tagsRes.json(),
                 ]);
 
@@ -253,7 +337,7 @@ export default function Catalog() {
                     categories: categoryData.categories ?? [],
                     maturity_levels: maturityData.maturity_levels ?? [],
                     statuses: statusData.statuses ?? [],
-                    agencies: agencyData.agencies ?? [],
+                    agencies: [],
                     tags: tagsData.tags ?? [],
                 });
             } catch (e) {
@@ -262,7 +346,7 @@ export default function Catalog() {
         };
 
         loadFilterOptions();
-    }, [buildParams]);
+    }, [buildServerParams]);
 
     const handleFilterChange = useCallback((key, value) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
@@ -277,6 +361,11 @@ export default function Catalog() {
 
     const tagCountMap = Object.fromEntries(
         filterOptions.tags.map((option) => [normalizeKey(option.value), option.count])
+    );
+
+    const agencyOptions = buildAgencyOptions(listings);
+    const visibleListings = listings.filter((item) =>
+        matchesSelectedAgency(item, filters.agency)
     );
 
     return (
@@ -383,7 +472,7 @@ export default function Catalog() {
                                 }
                             >
                                 <option value="">All</option>
-                                {filterOptions.agencies.map((option) => (
+                                {agencyOptions.map((option) => (
                                     <option key={option.value} value={option.value}>
                                         {option.value} ({option.count})
                                     </option>
@@ -414,8 +503,8 @@ export default function Catalog() {
                             <span className={styles.catalogCount}>
                                 {loading
                                     ? "Loading..."
-                                    : `${listings.length} result${
-                                          listings.length !== 1 ? "s" : ""
+                                    : `${visibleListings.length} result${
+                                          visibleListings.length !== 1 ? "s" : ""
                                       }`}
                             </span>
 
@@ -476,15 +565,15 @@ export default function Catalog() {
 
                             {error && <div className={styles.error}>{error}</div>}
 
-                            {!loading && !error && listings.length === 0 && (
+                            {!loading && !error && visibleListings.length === 0 && (
                                 <div className={styles.empty}>
                                     No MCP servers found.
                                 </div>
                             )}
 
-                            {!loading && !error && listings.length > 0 && (
+                            {!loading && !error && visibleListings.length > 0 && (
                                 <div className={styles.grid}>
-                                    {listings.map((item) => (
+                                    {visibleListings.map((item) => (
                                         <Link
                                             key={item.id}
                                             to={`/mcp/${item.id}`}

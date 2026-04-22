@@ -48,16 +48,17 @@ function renderMessage(text) {
 }
 
 const ChatMessage = ({chat}) => {
+    const isBotMessage = chat.role === "bot" || chat.role === "assistant";
 
     return (
         <div
             className={
-                chat.role === "bot"
+                isBotMessage
                     ? styles.botMessage
                     : styles.userMessage
             }
         >
-            {chat.role === "bot" && <ChatbotIcon />}
+            {isBotMessage && <ChatbotIcon />}
              <p className={styles.messageText}>
                 {renderMessage(chat.text)}
             </p>
